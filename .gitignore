@@ -1,0 +1,11 @@
+*/.exe
+*/.dll
+*/.so
+*/.dylib
+*/.pyc
+*/.pyo
+*/.pyd
+*/.class
+*/.jar
+*/.war
+*/.ear
