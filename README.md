@@ -3,6 +3,15 @@
 ## **Integrantes**
     -José Francisco Pérez Solórzano ID-572693
     -Ulises Emanuel Medina Flores ID-
-    -Emanuel Pérez Flores ID-
-    -Anuar Varzalobre Palomino ID-
-##
+    -Emanuel Pérez Flores ID- 569043
+    -Diego Anuar Barzalobre Palomino ID-574351
+## **Librerias**
+### *Principal.cpp*
+
+### *enemigos.h*
+
+### *grafos.h*
+
+### *mapa.h*
+
+### *personaje.h*
