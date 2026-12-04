@@ -1,4 +1,5 @@
 #include <iostream>
+#include <utility> //en esta nos permite trabajar con pares ordenados
 
 enum class clasificacion {
     arma, // 0
@@ -65,28 +66,39 @@ class arma : public objetos{
     }
 };
 
-class escudo : public objetos{
-    private:
+class armadura : public objetos{
+    private : 
     short int defensa;
-    short int durabilidad;
-    bool roto = false;
-
     public:
-    escudo(){
+    armadura(){
         this -> defensa = 0;
-        this -> durabilidad = 0;
     }
 
     inline void setDefensa(short int defensa){
         this -> defensa = defensa;
     }
 
-    inline void setDurabilidad(short int durabilidad){
-        this -> durabilidad = durabilidad;
+    inline short int getDefensa(){
+        return this -> defensa;
     }
 
     inline short int getDefensa(){
         return this -> defensa;
+    }
+};
+
+class escudo : public armadura{
+    private:
+    short int durabilidad;
+    bool roto = false;
+
+    public:
+    escudo(){
+        this -> durabilidad = 0;
+    }
+
+    inline void setDurabilidad(short int durabilidad){
+        this -> durabilidad = durabilidad;
     }
 
     inline short int getDurabilidad(){
@@ -96,11 +108,11 @@ class escudo : public objetos{
     short int recibirgolpe(short int ataque){
         if (roto == true)
             return -1;
-        this->durabilidad -= ataque * (1 - defensa);
+        this->durabilidad -= ataque * (1 - getDefensa());
         if(durabilidad < 0){
             roto = true;
         }
-        return ataque * defensa;
+        return ataque * getDefensa();
     }
 };
 
@@ -121,12 +133,10 @@ class posion : public objetos{
     }
 };
 
-class llave : public objetos{
-    /*PENDIENTE*/
-};
 
 struct personaje {
     std :: string nombre;
     short int vida;
+    pair <short int, short int> cordenadas;
     objetos* inventario;
 };
