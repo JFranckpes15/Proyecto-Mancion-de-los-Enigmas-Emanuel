@@ -85,6 +85,10 @@ class armadura : public objetos{
     inline short int getDefensa(){
         return this -> defensa;
     }
+
+    inline short int calculardannorecivido(short int ataque){
+        return ataque * defensa;
+    }
 };
 
 class escudo : public armadura{
@@ -108,7 +112,7 @@ class escudo : public armadura{
     short int recibirgolpe(short int ataque){
         if (roto == true)
             return -1;
-        this->durabilidad -= ataque * (1 - getDefensa());
+        this->durabilidad -= calculardannorecivido(ataque);
         if(durabilidad < 0){
             roto = true;
         }
