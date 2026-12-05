@@ -6,8 +6,7 @@ enum class clasificacion {
     escudo, // 1 terminada
     armadura, // 2 terminda
     pocion, // 3 terminada
-    llave, // 4 terminada
-    mochila, // 5 
+    mochila, // 4 terminda
 };
 
 class objetos{
@@ -161,7 +160,7 @@ class mochila : public objetos{
         return inventarioUsado;
     }
 
-    bool meterObjetoEnLaMochila(objetos& objetoAGuardar){
+    inline bool meterObjetoEnLaMochila(objetos& objetoAGuardar){
         if(tamannoDeMochila == inventarioUsado)
             return false;
         *inventarioAmpliado[inventarioUsado] = objetoAGuardar;
@@ -172,7 +171,7 @@ class mochila : public objetos{
 
 struct personaje {
     std :: string nombre;
-    short int vida;
+    short int vida; //entero de 2 bytes
     pair <short int, short int> cordenadas;
     objetos* inventario;
 };
