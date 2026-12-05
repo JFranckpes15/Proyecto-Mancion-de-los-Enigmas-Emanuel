@@ -2,12 +2,12 @@
 #include <utility> //en esta nos permite trabajar con pares ordenados
 
 enum class clasificacion {
-    arma, // 0
-    escudo, // 1
-    armadura, // 2
-    pocion, // 3
-    llave, // 4
-    mochila, // 5
+    arma, // 0 terminada
+    escudo, // 1 terminada
+    armadura, // 2 terminda
+    pocion, // 3 terminada
+    llave, // 4 terminada
+    mochila, // 5 
 };
 
 class objetos{
@@ -68,7 +68,7 @@ class arma : public objetos{
 
 class armadura : public objetos{
     private : 
-    short int defensa;
+    short int defensa; // en decimales entre 0 y 1
     public:
     armadura(){
         this -> defensa = 0;
@@ -82,10 +82,6 @@ class armadura : public objetos{
         return this -> defensa;
     }
 
-    inline short int getDefensa(){
-        return this -> defensa;
-    }
-
     inline short int calculardannorecivido(short int ataque){
         return ataque * defensa;
     }
@@ -93,27 +89,27 @@ class armadura : public objetos{
 
 class escudo : public armadura{
     private:
-    short int durabilidad;
+    short int durabilidadDeEscudo;
     bool roto = false;
 
     public:
     escudo(){
-        this -> durabilidad = 0;
+        this -> durabilidadDeEscudo = 0;
     }
 
     inline void setDurabilidad(short int durabilidad){
-        this -> durabilidad = durabilidad;
+        this -> durabilidadDeEscudo = durabilidad;
     }
 
     inline short int getDurabilidad(){
-        return this -> durabilidad;
+        return this -> durabilidadDeEscudo;
     }
 
     short int recibirgolpe(short int ataque){
         if (roto == true)
             return -1;
-        this->durabilidad -= calculardannorecivido(ataque);
-        if(durabilidad < 0){
+        this->durabilidadDeEscudo -= calculardannorecivido(ataque);
+        if(durabilidadDeEscudo <= 0){
             roto = true;
         }
         return ataque * getDefensa();
@@ -137,6 +133,42 @@ class posion : public objetos{
     }
 };
 
+class mochila : public objetos{
+    private:
+    short int tamannoDeMochila;
+    objetos** inventarioAmpliado;
+    short int inventarioUsado;
+    public:
+    mochila(){
+        tamannoDeMochila = 0;
+        inventarioAmpliado = nullptr;
+        inventarioUsado = 0;
+    }
+    ~mochila(){
+
+    }
+
+    void setTamannoDeMochila(short int tamannoDeMochila){
+        this->tamannoDeMochila = tamannoDeMochila;
+        inventarioAmpliado = new objetos* [tamannoDeMochila];
+    }
+
+    inline short int getTamannoDeMochila(){
+        return tamannoDeMochila;
+    }
+
+    inline short int getInventarioUsado(){
+        return inventarioUsado;
+    }
+
+    bool meterObjetoEnLaMochila(objetos& objetoAGuardar){
+        if(tamannoDeMochila == inventarioUsado)
+            return false;
+        *inventarioAmpliado[inventarioUsado] = objetoAGuardar;
+        inventarioUsado++;
+        return true;
+    }
+};
 
 struct personaje {
     std :: string nombre;
