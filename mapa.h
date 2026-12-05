@@ -56,6 +56,6 @@ class habitacionEnMapa {
     inline bool getDesbloquedo(){
         return desbloqueado;
     }
-    
-    };
+
+};
 
