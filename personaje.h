@@ -1,5 +1,6 @@
 #include <iostream>
 #include <utility> //en esta nos permite trabajar con pares ordenados
+#include <raylib.h>
 
 enum class clasificacion {
     arma, // 0 terminada
@@ -20,6 +21,12 @@ class objetos{
         this -> id = 0;
         this -> nombre = "";
         this -> cantidad = 0;
+    }
+
+    objetos(short int id, std :: string nombre, short int cantidad){
+        this-> id = id;
+        this-> nombre = nombre;
+        this-> cantidad = cantidad;
     }
 
     inline void setId(short int id){
@@ -174,4 +181,66 @@ struct personaje {
     short int vida; //entero de 2 bytes
     pair <short int, short int> cordenadas;
     objetos* inventario;
+};
+
+class personaje{
+    private:
+    std :: string nombre;
+    short int vida;
+    pair <short int, short int> coordenadas;
+    objetos** inventario;
+
+    public:
+    personaje(){
+        nombre = "";
+        vida = 20;
+        coordenadas = {0, 0};
+        inventario = new objetos* [10];
+        for(int i = 0; i < 10; i++)
+            inventario[i] = nullptr;
+    }
+
+    inline void setnombredepersonaje(std :: string nombre){
+        this->nombre = nombre;
+    }
+
+    inline void setvidadejugador(short int vida){
+        this->vida = vida;
+    }
+
+    inline void setcoordenadas(short int x, short int y){
+        coordenadas.first = x;
+        coordenadas.second = y;
+    }
+
+    void cambiarposicion(){
+        pair <short int, short int> arriba = {0, 1};
+        pair <short int, short int> abajo = {0, -1};
+        pair <short int, short int> derecha = {1, 0};
+        pair <short int, short int> izquierda = {-1, 0};
+        /*
+        pair <short int, short int> arriba_derecha = {1, 1};
+        pair <short int, short int> arriba_izquierda = {-1, 1};
+        pair <short int, short int> abajo_derecha = {1, -1};
+        pair <short int, short int> abajo_izquierda = {-1, -1};
+        */
+        
+        if(IsKeyDown(KEY_W) || IsKeyDown(KEY_UP)){
+            if(true) // validar con emanuel y anuar;
+                coordenadas.second++;
+        }
+        
+        if(IsKeyDown(KEY_S) || IsKeyDown(KEY_DOWN)){
+            if(true)
+                coordenadas.second--;
+        }
+
+        if(IsKeyDown(KEY_A) || IsKeyDown(KEY_LEFT))
+            if(true)
+                coordenadas.first--;
+            
+        if(IsKeyDown(KEY_D) || IsKeyDown(KEY_RIGHT))
+            if(true)
+                coordenadas.first++;
+    }
 };
