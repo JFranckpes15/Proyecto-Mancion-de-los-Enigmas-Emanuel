@@ -1,0 +1,38 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Compilar SFML",
+            "type": "shell",
+            "command": "C:\\Nueva carpeta\\ucrt64\\bin\\g++.exe",
+            "args": [
+                "-std=c++17",
+                "-g",
+                "principal.cpp",
+                "-IC:/Nueva carpeta/ucrt64/include",
+                "-LC:/Nueva carpeta/ucrt64/lib",
+                "-lsfml-graphics",
+                "-lsfml-window",
+                "-lsfml-system",
+                "-o",
+                "principal.exe"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "group": "build"
+        },
+        {
+            "label": "Compilar y correr SFML",
+            "type": "shell",
+            "command": "$env:PATH = 'C:\\Nueva carpeta\\ucrt64\\bin;' + $env:PATH; & 'C:\\Nueva carpeta\\ucrt64\\bin\\g++.exe' -std=c++17 -g -I'.' 'principal.cpp' '-IC:/Nueva carpeta/ucrt64/include' '-LC:/Nueva carpeta/ucrt64/lib' -lsfml-graphics -lsfml-window -lsfml-system -o 'principal.exe'; if ($LASTEXITCODE -eq 0) { .\\principal.exe }",
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            }
+        }
+    ]
+}
