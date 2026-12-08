@@ -1,6 +1,6 @@
 #include <iostream>
 #include <utility> //en esta nos permite trabajar con pares ordenados
-#include <raylib.h>
+#include <SFML/Graphics.hpp> // libreria grafica
 
 enum class clasificacion {
     arma, // 0 terminada
@@ -176,13 +176,6 @@ class mochila : public objetos{
     }
 };
 
-struct personaje {
-    std :: string nombre;
-    short int vida; //entero de 2 bytes
-    pair <short int, short int> cordenadas;
-    objetos* inventario;
-};
-
 class personaje{
     private:
     std :: string nombre;
@@ -213,33 +206,30 @@ class personaje{
         coordenadas.second = y;
     }
 
+    inline std :: string getnombrepersonaje() const{
+        return nombre;
+    }
+
+    inline short int getvidadeljugador() const{
+        return vida;
+    }
+
     void cambiarposicion(){
-        pair <short int, short int> arriba = {0, 1};
-        pair <short int, short int> abajo = {0, -1};
-        pair <short int, short int> derecha = {1, 0};
-        pair <short int, short int> izquierda = {-1, 0};
-        /*
-        pair <short int, short int> arriba_derecha = {1, 1};
-        pair <short int, short int> arriba_izquierda = {-1, 1};
-        pair <short int, short int> abajo_derecha = {1, -1};
-        pair <short int, short int> abajo_izquierda = {-1, -1};
-        */
-        
-        if(IsKeyDown(KEY_W) || IsKeyDown(KEY_UP)){
+        if(sf :: Keyboard :: isKeyPressed(sf :: Keyboard:: Key :: W) || sf :: Keyboard :: isKeyPressed(sf :: Keyboard :: Key :: Up)){
             if(true) // validar con emanuel y anuar;
                 coordenadas.second++;
         }
         
-        if(IsKeyDown(KEY_S) || IsKeyDown(KEY_DOWN)){
+        if(sf :: Keyboard :: isKeyPressed(sf :: Keyboard :: Key :: S) || sf :: Keyboard :: isKeyPressed(sf :: Keyboard :: Key :: S)){
             if(true)
                 coordenadas.second--;
         }
 
-        if(IsKeyDown(KEY_A) || IsKeyDown(KEY_LEFT))
+        if(sf :: Keyboard :: isKeyPressed(sf :: Keyboard :: Key :: A) || sf :: Keyboard :: isKeyPressed(sf :: Keyboard :: Key :: Left))
             if(true)
                 coordenadas.first--;
             
-        if(IsKeyDown(KEY_D) || IsKeyDown(KEY_RIGHT))
+        if(sf :: Keyboard :: isKeyPressed(sf :: Keyboard :: Key :: D) || sf :: Keyboard :: isKeyPressed(sf :: Keyboard :: Key :: Right))
             if(true)
                 coordenadas.first++;
     }
