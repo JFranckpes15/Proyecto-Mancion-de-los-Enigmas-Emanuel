@@ -17,6 +17,29 @@ El proyecto consta de un videojuego programado en c++, la libreria grafica emple
 ### *Principal.cpp*
 
 ### *enemigos.h*
+Descripción
+
+La clase Enemigos se encarga de manejar las características y acciones de los enemigos que aparecerán durante el juego. Tendrán una apariencia de sombras oscuras y diferentes habilidades dependiendo de su tipo.
+
+Atributos
+
+nombre: Nombre del enemigo.
+vidaActual: Vida actual del enemigo.
+vidaMaxima: Vida máxima del enemigo.
+ataque: Daño que puede causar.
+defensa: Reduce el daño recibido.
+velocidad: Velocidad de movimiento.
+posicionX y posicionY: Ubicación dentro del mapa.
+recompensa: Recompensa al derrotar al enemigo.
+vivo: Indica si el enemigo está vivo o muerto.
+
+Funciones
+recibirDanio(): Disminuye la vida del enemigo.
+atacar(): Realiza un ataque.
+mover(): Cambia la posición del enemigo.
+estaVivo(): Verifica si el enemigo sigue vivo.
+mostrarInformacion(): Muestra los datos del enemigo.
+obtenerRecompensa(): Devuelve la recompensa del enemigo.
 
 ### *grafos.h*
 

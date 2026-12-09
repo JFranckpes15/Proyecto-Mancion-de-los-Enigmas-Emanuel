@@ -1,5 +1,6 @@
 #include <iostream>
 #include <string>
+#include <personaje.h>
 
 using namespace std;
 
@@ -26,15 +27,17 @@ class Enemigos{
             this->posicionY = posicionY;
             this->vivo = true;
         }
-        void recibirDanio(int danio){
-            vidaActual -= danio;
+        virtual void recibirDanio(int danio){
+            vidaActual -= danio; //se le resta el daño a la vida actual
             if(vidaActual <= 0){ //si la vida actual es menor o igual a 0, el enemigo muere
                 vivo = false;
                 vidaActual = 0;
             }
         }
-        void atacar(Enemigos &enemigo){
-            enemigo.recibirDanio(ataque); //el enemigo recibe el daño del ataque
+        virtual void atacar(Personaje &personaje){
+            if(vivo){
+                personaje.recibirDanio(ataque);//Aqui lo que hace es que el enemigo ataca al personaje y le quita vida
+            }
         }
 
         
@@ -58,4 +61,38 @@ class Enemigos{
             return vivo;
         }
         
+        class Sombra:public Enemigos{//clase Sombra que hereda de Enemigos
+            public:
+                Sombra(string nombre, int vidaActual, int vidaMaxima, int ataque, int defensa, float velocidad, int posicionX, int posicionY):Enemigos(nombre, vidaActual, vidaMaxima, ataque, defensa, velocidad, posicionX, posicionY){
+                    //constructor de la clase Sombra
+                }
+                void atacar(Enemigos &enemigo){
+                    Enemigos::atacar(enemigo); //llama a la funcion atacar de la clase Enemigos
+
+                }
+        };
+
+       class Espectro : public Enemigos{
+        public:
+            Espectro(string nombre, int vidaActual, int vidaMaxima,
+                 int ataque, int defensa, float velocidad,
+                 int posicionX, int posicionY)
+            : Enemigos(nombre, vidaActual, vidaMaxima, ataque,
+                       defensa, velocidad, posicionX, posicionY){
+            Enemigos::atacar;
+        }
     };
+
+        class EnteOscuro : public Enemigos{
+        public:
+            EnteOscuro(string nombre, int vidaActual, int vidaMaxima,
+                       int ataque, int defensa, float velocidad,
+                       int posicionX, int posicionY)
+            : Enemigos(nombre, vidaActual, vidaMaxima, ataque,
+                       defensa, velocidad, posicionX, posicionY){
+            Enemigos::ataque = ataque * 2; // El ataque del EnteOscuro es el doble del ataque base
+        }
+                
+    
+
+        
