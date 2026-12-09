@@ -227,3 +227,13 @@ Una de las principales razones para implementar esta estructura fue permitir que
 De esta manera, el inventario puede contener armas, armaduras, escudos y pociones sin necesidad de crear un arreglo independiente para cada tipo de objeto.
 
 Gracias a los métodos virtuales y a la sobrescritura mediante `override`, es posible acceder a las propiedades particulares de cada objeto a través de un puntero de tipo `Objetos`, permitiendo que se ejecute la implementación correspondiente a la clase real del objeto.
+
+### *diseño del mapa*
+    Se realizó el primer boceto del mapa de la mansión, en el
+    que se definió cómo estarán distribuidas las 13 habitaciones
+    del juego.
+
+    Este boceto nos servirá como base para definir las medidas
+    de cada habitación, sus conexiones, la ubicación de las puertas
+    y los espacios por donde podrá moverse el personaje. También
+    nos ayudará a diseñar las imágenes y texturas en pixel art.
