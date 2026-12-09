@@ -1,4 +1,5 @@
 #include <iostream>
+#include <string>
 
 using namespace std;
 
@@ -11,12 +12,10 @@ class Enemigos{
     float velocidad;//velocidad del enemigo
     int posicionX;//posicion X del enemigo
     int posicionY;//posicion Y del enemigo
-    int nivel;//nivel del enemigo
-    int recompensa;//recompensa que te da
     bool vivo;//si esta vivo o no
 
     public:
-        Enemigos(String nombre, int vidaActual, int vidaMaxima, int ataque, int defensa, float velocidad, int posicionX, int posicionY, int nivel, int recompensa){
+        Enemigos(string nombre, int vidaActual, int vidaMaxima, int ataque, int defensa, float velocidad, int posicionX, int posicionY){
             this->nombre = nombre;
             this->vidaActual = vidaActual;
             this->vidaMaxima = vidaMaxima;
@@ -25,8 +24,6 @@ class Enemigos{
             this->velocidad = velocidad;
             this->posicionX = posicionX;
             this->posicionY = posicionY;
-            this->nivel = nivel;
-            this->recompensa = recompensa;
             this->vivo = true;
         }
         void recibirDanio(int danio){
@@ -39,4 +36,26 @@ class Enemigos{
         void atacar(Enemigos &enemigo){
             enemigo.recibirDanio(ataque); //el enemigo recibe el daño del ataque
         }
-}
+
+        
+        void mover(int x, int y){
+            if(vivo){ //Esto es por si el enemigo esta vivo, si no esta vivo no se puede mover
+                posicionX += x; //se mueve en X
+                posicionY += y; //se mueve en Y
+            }   
+        }
+        void mostrarInformacion(){
+            cout<< "Nombre: " << nombre << endl;
+            cout<< "Vida Actual: " << vidaActual << endl;   
+            cout<< "Vida Maxima: " << vidaMaxima << endl;
+            cout<< "Ataque: " << ataque << endl;
+            cout<< "Defensa: " << defensa << endl;
+            cout<< "Velocidad: " << velocidad << endl;
+            cout<< "Posicion X: " << posicionX << endl;
+            cout<< "Posicion Y: " << posicionY << endl;
+        }
+        bool estaVivo(){
+            return vivo;
+        }
+        
+    };
