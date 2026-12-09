@@ -1,6 +1,6 @@
 #include <iostream>
 #include <string>
-#include <personaje.h>
+#include "personaje.h"
 
 using namespace std;
 
@@ -58,53 +58,38 @@ class Enemigos{
             return vivo;
         }
     };  
-        class Sombra:public Enemigos{//clase Sombra que hereda de Enemigos
-            public:
-                Sombra(string nombre, int vidaActual, int vidaMaxima, int ataque, float velocidad, int posicionX, int posicionY):Enemigos(nombre, vidaActual, vidaMaxima, ataque, defensa, velocidad, posicionX, posicionY){
-                    //constructor de la clase Sombra
-             }
-                
-        };
-        
-
-       class Espectro : public Enemigos{
-        public:
-            Espectro(string nombre, int vidaActual, int vidaMaxima,
-                 int ataque, float velocidad,
-                 int posicionX, int posicionY)
-            : Enemigos(nombre, vidaActual, vidaMaxima, ataque,
-                       defensa, velocidad, posicionX, posicionY){
-           
-            }
-       };
     
+    class Sombra : public Enemigos{
+        public:
+            Sombra(int posicionX, int posicionY)
+            : Enemigos("Sombra", 50, 50, 10, 1.0f, posicionX, posicionY){
+            }
+    };
 
-        class EnteOscuro : public Enemigos{
-            public:
-                EnteOscuro(string nombre, int vidaActual, int vidaMaxima,
-                       int ataque, float velocidad,
-                       int posicionX, int posicionY)
-              : Enemigos(nombre, vidaActual, vidaMaxima, ataque,
-                        velocidad, posicionX, posicionY){
-             };     
-        };   
-        class Acechador : public Enemigos{
-            public:
-                Acechador(string nombre, int vidaActual, int vidaMaxima,int ataque,float velocidad,int posicionX, int posicionY):
-                Enemigos(nombre, vidaActual, vidaMaxima, ataque,
-                       velocidad, posicionX, posicionY){
-                };
-        };
+    class Espectro : public Enemigos{
+        public:
+            Espectro(int posicionX, int posicionY)
+            : Enemigos("Espectro", 40, 40, 15, 2.0f, posicionX, posicionY){
+            }
+    };
 
-        class SombraSuprema : public Enemigos{
-            public:
-                SombraSuprema(string nombre, int vidaActual, int vidaMaxima,int ataque, int defensa, float velocidad,int posicionX, int posicionY):
-                Enemigos(nombre, vidaActual, vidaMaxima, ataque,
-                       velocidad, posicionX, posicionY){
-                };
-        };
+    class EnteOscuro : public Enemigos{
+        public:
+            EnteOscuro(int posicionX, int posicionY)
+            : Enemigos("Ente Oscuro", 100, 100, 30, 0.5f, posicionX, posicionY){
+            }
+    };
 
+    class Acechador : public Enemigos{
+        public:
+            Acechador(int posicionX, int posicionY)
+            : Enemigos("Acechador", 80, 80, 20, 1.5f, posicionX, posicionY){
+            }
+    };
 
-
-
-        
+    class SombraSuprema : public Enemigos{
+        public:
+            SombraSuprema(int posicionX, int posicionY)
+            : Enemigos("Sombra Suprema", 250, 250, 50, 1.0f, posicionX, posicionY){
+            }
+    };
