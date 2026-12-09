@@ -46,16 +46,36 @@ class habitacionEnMapa {
     }
 
     inline short int getAncho(){
-        retunrn ancho;
+        return ancho;
     }
 
     inline short int getAlto(){
         return alto;
     }
 
-    inline bool getDesbloquedo(){
+    inline bool getDesbloqueado(){
         return desbloqueado;
     }
-
 };
 
+class Mapa{ //Maneja si las habitaciones están conectadas o no
+    private:
+        habitacionEnMapa habitaciones[13]; //Habitaciones del mapa
+        int matrizadyacente[13][13]; //Indica si están conectadas o no
+    public: 
+            Mapa(){
+                for (int f=0; f<13; f++){
+                    habitaciones[f].setId(f);
+                    for (int c=0; c<13; c++){
+                        matrizadyacente[f][c]=0;
+                    }
+            }
+    }
+
+    void ConectarHabitaciones(int origen, int destino){
+        if (origen >= 0 && origen < 13 && destino >= 0 && destino <13){
+            matrizadyacente[origen][destino]=1; //el 1 sirve para saber si sí tienen conexión entre ellas
+            matrizadyacente[destino][origen]=1; 
+        }
+    }
+};
