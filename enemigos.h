@@ -60,7 +60,7 @@ class Enemigos{
     };  
         class Sombra:public Enemigos{//clase Sombra que hereda de Enemigos
             public:
-                Sombra(string nombre, int vidaActual, int vidaMaxima, int ataque, int defensa, float velocidad, int posicionX, int posicionY):Enemigos(nombre, vidaActual, vidaMaxima, ataque, defensa, velocidad, posicionX, posicionY){
+                Sombra(string nombre, int vidaActual, int vidaMaxima, int ataque, float velocidad, int posicionX, int posicionY):Enemigos(nombre, vidaActual, vidaMaxima, ataque, defensa, velocidad, posicionX, posicionY){
                     //constructor de la clase Sombra
              }
                 
@@ -70,7 +70,7 @@ class Enemigos{
        class Espectro : public Enemigos{
         public:
             Espectro(string nombre, int vidaActual, int vidaMaxima,
-                 int ataque, int defensa, float velocidad,
+                 int ataque, float velocidad,
                  int posicionX, int posicionY)
             : Enemigos(nombre, vidaActual, vidaMaxima, ataque,
                        defensa, velocidad, posicionX, posicionY){
@@ -82,17 +82,17 @@ class Enemigos{
         class EnteOscuro : public Enemigos{
             public:
                 EnteOscuro(string nombre, int vidaActual, int vidaMaxima,
-                       int ataque, int defensa, float velocidad,
+                       int ataque, float velocidad,
                        int posicionX, int posicionY)
               : Enemigos(nombre, vidaActual, vidaMaxima, ataque,
-                       defensa, velocidad, posicionX, posicionY){
+                        velocidad, posicionX, posicionY){
              };     
         };   
         class Acechador : public Enemigos{
             public:
-                Acechador(string nombre, int vidaActual, int vidaMaxima,int ataque, int defensa, float velocidad,int posicionX, int posicionY):
+                Acechador(string nombre, int vidaActual, int vidaMaxima,int ataque,float velocidad,int posicionX, int posicionY):
                 Enemigos(nombre, vidaActual, vidaMaxima, ataque,
-                       defensa, velocidad, posicionX, posicionY){
+                       velocidad, posicionX, posicionY){
                 };
         };
 
@@ -100,10 +100,10 @@ class Enemigos{
             public:
                 SombraSuprema(string nombre, int vidaActual, int vidaMaxima,int ataque, int defensa, float velocidad,int posicionX, int posicionY):
                 Enemigos(nombre, vidaActual, vidaMaxima, ataque,
-                       defensa, velocidad, posicionX, posicionY){
+                       velocidad, posicionX, posicionY){
                 };
         };
-        
+
 
 
 
