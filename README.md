@@ -41,4 +41,7 @@ La class que se utilizara para dimensionar y verificar distintas zonas del mapa 
         /*Metodos sets y gets...*/
     }
 
+Para la elaboracion de la matriz adyacente se determinaron el numero de habitaciones.
+Una vez con las habitaciones ya contadas se les asigno mediante un for su indice, para después poder unirlas mediante un origen y un destino (origen siendo la habitacion a conectar con el indice de la habitacion destino)
+
 ### *personaje.h*
