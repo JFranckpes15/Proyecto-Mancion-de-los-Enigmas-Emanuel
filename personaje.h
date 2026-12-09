@@ -10,15 +10,11 @@ class Personaje{
     private:
     std :: string nombre;
     short int vida;
+    protected:
     std::pair <short int, short int> coordenadas;
-    Objetos** inventario;
 
     public:
-    Personaje(const std::string& nombre, short int vida, const std::pair<short int, short int>& coordenadas) : nombre(nombre), vida(vida), coordenadas(coordenadas){
-        inventario = new Objetos* [10];
-        for(int i = 0; i > 10; i++)
-            inventario[i] = nullptr;
-    }
+    Personaje(const std::string& nombre, short int vida, const std::pair<short int, short int>& coordenadas) : nombre(nombre), vida(vida), coordenadas(coordenadas){}
 
     inline void setNombre(const std::string& nombre){this->nombre = nombre;}
     inline const std::string& getNombre() const {return nombre;}
@@ -29,6 +25,20 @@ class Personaje{
     inline void setCoordenadas(const std::pair<short int, short int>& coordenadas){this->coordenadas = coordenadas;}
     inline const std::pair<short int, short int> getCoordenadas() const {return coordenadas;}
 
+    virtual void cambiarPosicion() = 0;
+
+    virtual short int atacar() = 0;
+
+    ~Personaje() = default;
+};
+
+class Jugador : public Personaje{
+    private:
+    Objetos** inventario;
+    armadura* espacioDeArmadura;
+    armas* espacioDeArma;
+
+    public:
     void cambiarPosicion(){
         if(sf::Keyboard::isKeyPressed(sf::Keyboard::Key::W) || sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Up))
             coordenadas.second++;
@@ -40,7 +50,14 @@ class Personaje{
             coordenadas.first++;
     }
 
-    ~Personaje() = default;
+    short int atacar(){
+        int i=0;
+        if(sf::Mouse::isButtonPressed(sf::Mouse::Button::Left) || sf::Keyboard::isKeyPressed(sf::Keyboard::Key::X)){
+            if(espacioDeArma == nullptr){return 1;}
+            return 1 + espacioDeArma->getDannoArma();
+        }
+        return 0;
+    }
 };
 
 #endif
