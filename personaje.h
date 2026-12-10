@@ -86,6 +86,30 @@ class Jugador : public Personaje{
 
         PerderVidaPersonaje(dannoRecibido);
     }
+
+    bool interactuarConPuertasSecretas(){
+        if(/*CONDICION DE LA PUERTA &&*/ sf::Keyboard::isKeyPressed(sf::Keyboard::Key::E))
+            return true;
+        return false;
+    }
+
+    bool interatuarConPuertasCerradas(){
+        int i = 0;
+        while(i<5){
+            if(/*Condicion de la puerta &&*/ inventario[i]->getIdObjetos() == 0 /*ID de la llave*/ && sf::Keyboard::isKeyPressed(sf::Keyboard::Key::E)){
+                return true;
+            }
+            i++;
+        }
+        return 0;
+    }
+
+    void inventario(){
+        if(sf::Keyboard::isKeyPressed(sf::Keyboard::Key::G)){
+            sf::sleep(sf::seconds(1));
+            /*Uso de la imagen del inventario*/
+        }
+    }
 };
 
 #endif
