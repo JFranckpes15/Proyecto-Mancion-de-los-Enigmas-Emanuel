@@ -59,6 +59,14 @@ class Enemigos{
         bool estaVivo(){
             return vivo;
         }
+        void cargarImagen(string ruta){ //Esto es para cargar la imagen del enemigo ; //ruta es la direccion de la imagen
+            if(textura.loadFromFile(ruta)){ //si la imagen se carga correctamente hace lo siguiente
+                sprite.setTexture(textura, true); //le asigna la textura al sprite; //el true es para que se ajuste al tamaño de la imagen
+                sprite.setPosition({float(posicionX), float(posicionY)});
+            }else{
+                cout << "Error al cargar imagen: " << ruta << endl;
+            }
+        }
     };  
 
     class Sombra : public Enemigos{
