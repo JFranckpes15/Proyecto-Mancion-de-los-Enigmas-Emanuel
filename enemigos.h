@@ -45,6 +45,8 @@ class Enemigos{
             if(vivo){ //Esto es por si el enemigo esta vivo, si no esta vivo no se puede mover
                 posicionX += x; //se mueve en X
                 posicionY += y; //se mueve en Y
+
+                sprite.setPosition({float(posicionX), float(posicionY)}); //actualiza la posicion del sprite
             }   
         }
         void mostrarInformacion(){
@@ -59,12 +61,31 @@ class Enemigos{
         bool estaVivo(){
             return vivo;
         }
+        
         void cargarImagen(string ruta){ //Esto es para cargar la imagen del enemigo ; //ruta es la direccion de la imagen
             if(textura.loadFromFile(ruta)){ //si la imagen se carga correctamente hace lo siguiente
                 sprite.setTexture(textura, true); //le asigna la textura al sprite; //el true es para que se ajuste al tamaño de la imagen
                 sprite.setPosition({float(posicionX), float(posicionY)});
             }else{
                 cout << "Error al cargar imagen: " << ruta << endl;
+            }
+        }
+        void dibujar(sf::RenderWindow &ventana){ //Recibe la ventana donde se dibujara el enemigo
+
+            if(vivo){ 
+                ventana.draw(sprite); //Dibuja la imagen del enemigo
+
+                //Creamos el fondo de la barra de vida
+                sf::RectangleShape fondo({60.f, 6.f}); //Rectangulo de 60 pixeles de ancho y 6 de alto
+                fondo.setFillColor(sf::Color::Red); //Pinta el fondo de color rojo
+                fondo.setPosition({float(posicionX), float(posicionY - 10)}); //Coloca la barra encima del enemigo
+                //se calcula cuanta vida le queda al enemigo
+                float porcentaje = float(vidaActual) / vidaMaxima; //Calcula la proporcion de vida restante
+                sf::RectangleShape barra({60.f * porcentaje, 6.f}); //Crea la barra dependiendo de la vida restante
+                barra.setFillColor(sf::Color::Green); //Pinta la vida restante de color verde
+                barra.setPosition({float(posicionX), float(posicionY - 10)}); //Coloca la barra verde encima del fondo rojo
+                ventana.draw(fondo); //Dibuja el fondo rojo
+                ventana.draw(barra); //Dibuja la barra verde sobre el fondo rojo
             }
         }
     };  
