@@ -43,7 +43,7 @@ class Jugador : public Personaje{
     public:
     Jugador(const std::string& nombre, short int vida, const std::pair<short int, short int>& coordenadas) : Personaje :: Personaje(nombre, vida, coordenadas), espacioDeArma(nullptr), espacioDeArmadura(nullptr){
         inventario = new Objetos* [5];
-        for(int i = 0; i < 5; i++){
+        for(short int i = 0; i < 5; i++){
             inventario[i] = nullptr;
         }
     }
@@ -60,7 +60,7 @@ class Jugador : public Personaje{
     }
 
     short int atacar() override {
-        int i=0;
+        short int i=0;
         if(sf::Mouse::isButtonPressed(sf::Mouse::Button::Left) || sf::Keyboard::isKeyPressed(sf::Keyboard::Key::X) && !(sf::Keyboard::isKeyPressed(sf::Keyboard::Key::C) || sf::Mouse::isButtonPressed(sf::Mouse::Button::Right))){
             if(espacioDeArma == nullptr){return 1;}
             return 1 + espacioDeArma->getDannoArma();
@@ -69,7 +69,7 @@ class Jugador : public Personaje{
     }
 
     void recibirDanno(short int dannoRecibido){
-        int i = 0;
+        short int i = 0;
 
         while(i < 5){
             if(inventario[i]->getIdObjetos() == 0 && !inventario[i]->getEstaRoto() && (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::C) || sf::Mouse::isButtonPressed(sf::Mouse::Button::Right)) && !(sf::Mouse::isButtonPressed(sf::Mouse::Button::Left) || sf::Keyboard::isKeyPressed(sf::Keyboard::Key::X))){
@@ -93,22 +93,52 @@ class Jugador : public Personaje{
         return false;
     }
 
-    bool interatuarConPuertasCerradas(){
-        int i = 0;
-        while(i<5){
-            if(/*Condicion de la puerta &&*/ inventario[i]->getIdObjetos() == 0 /*ID de la llave*/ && sf::Keyboard::isKeyPressed(sf::Keyboard::Key::E)){
+    bool interatuarConPuertasCerradas(short int IdDeLaPuerta){
+        short int i = 0;
+        while(i < 5){
+            if(/*Condicion de la puerta &&*/ inventario[i]->getIdObjetos() == IdDeLaPuerta && sf::Keyboard::isKeyPressed(sf::Keyboard::Key::E)){
+                inventario[i] = nullptr;
+                reubicarInventario(i);
                 return true;
             }
             i++;
         }
-        return 0;
+        return false;
     }
 
-    void inventario(){
+    void abrirElInventario(){
         if(sf::Keyboard::isKeyPressed(sf::Keyboard::Key::G)){
             sf::sleep(sf::seconds(1));
             /*Uso de la imagen del inventario*/
         }
+    }
+
+    bool RecogerObjeto(Objetos& ObjetoARecoger){
+        if(!(/*Condicion para recoger objetos &&*/ sf::Keyboard::isKeyPressed(sf::Keyboard::Key::E)))
+            return false;
+        short int i = 0;
+        while(i < 5){
+            if(inventario[i] == nullptr)
+            break;
+        }
+        if(i == 5)
+            return false;
+
+        *inventario[i] = ObjetoARecoger;
+    }
+
+    void cambiarPosicionDelInventario(short int A, short int B){
+        Objetos* auxiliar = nullptr;
+        auxiliar = inventario[A];
+        inventario[A] = inventario[B];
+        inventario[B] = auxiliar;
+    }
+
+    void reubicarInventario(short int indice){
+        if (indice >= 5 || indice < 0)
+            return;
+        for(short int i = indice; i < 4; i++)
+            cambiarPosicionDelInventario(i, i+1);
     }
 };
 
