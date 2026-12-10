@@ -204,6 +204,20 @@ Sus métodos son:
 - `setCantidadDeCuracion()`: Permite modificar la cantidad de vida que recupera.
 - `getCantidadDeCuracion()`: Devuelve la cantidad de vida que puede recuperar.
 
+#### `Clase Nota`
+Las notas son una clase que solo almacenan un dato y un metodo que guarde y devuelve un texto
+```
+class Nota : public Objetos{
+    private:
+    std :: string texto;
+
+    public:
+    /*CONSTRUCTOR POR DEFECTO*/
+
+    const std::string& getTextoDeNota() const override {return texto;}
+};
+```
+
 #### `Implementación del polimorfismo`
 
 Una de las principales razones para implementar esta estructura fue permitir que el inventario del jugador pudiera almacenar diferentes tipos de objetos utilizando un mismo tipo de puntero:
