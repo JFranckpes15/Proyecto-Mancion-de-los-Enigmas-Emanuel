@@ -1,6 +1,7 @@
 #include <iostream>
 #include <string>
 #include "personaje.h"
+#include <SFML/Graphics.hpp> //SFML
 
 using namespace std;
 
@@ -13,6 +14,8 @@ class Enemigos{
     int posicionX;//posicion X del enemigo
     int posicionY;//posicion Y del enemigo
     bool vivo;//si esta vivo o no
+    sf::Texture textura; //Almacena la imagen del enemigo
+    sf::Sprite sprite{textura}; //permite mostar la imagen 
 
     public:
         Enemigos(string nombre, int vidaActual, int vidaMaxima, int ataque, float velocidad, int posicionX, int posicionY){
@@ -38,7 +41,6 @@ class Enemigos{
             }
         }
 
-        
         void mover(int x, int y){
             if(vivo){ //Esto es por si el enemigo esta vivo, si no esta vivo no se puede mover
                 posicionX += x; //se mueve en X
@@ -58,7 +60,7 @@ class Enemigos{
             return vivo;
         }
     };  
-    
+
     class Sombra : public Enemigos{
         public:
             Sombra(int posicionX, int posicionY)
@@ -93,3 +95,4 @@ class Enemigos{
             : Enemigos("Sombra Suprema", 250, 250, 50, 1.0f, posicionX, posicionY){
             }
     };
+
