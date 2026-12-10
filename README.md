@@ -13,6 +13,8 @@ El proyecto consta de un videojuego programado en c++, la libreria grafica emple
 
 ### *Jugabilidad*
 
+## **Interfaz Grafica**
+Se configuró el entorno de desarrollo (SFML) en Visual Studio Code utilizando la librería SFML 3.1.0 junto con el compilador MinGW (UCRT64) bajo el estándar C++17.
 ## **Librerias**
 ### *Principal.cpp*
 
@@ -69,38 +71,7 @@ La class que se utilizara para dimensionar y verificar distintas zonas del mapa 
         /*Metodos sets y gets...*/
     }
 
+Para la elaboracion de la matriz adyacente se determinaron el numero de habitaciones.
+Una vez con las habitaciones ya contadas se les asigno mediante un for su indice, para después poder unirlas mediante un origen y un destino (origen siendo la habitacion a conectar con el indice de la habitacion destino)
+
 ### *personaje.h*
-La libreria "*personaje.h*" contiene la estructura en la que se basa el personaje, la cual esta programada de la siguiente forma
-```
-struct personaje {
-    std :: string nombre;
-    short int vida;
-    pair <short int, short int> cordenadas;
-    objetos* inventario;
-};
-```
-se usaron datos de tipo *short int* pues estos solo ocupan 2 bytes de espacio, de esa forma se mantiene más bajo el gasto en memoria.
-Las clases de los objetos parten de la *objeto*, la cual es la siguiente
-```
-class objetos{
-    protected:
-    short int id;
-    std :: string nombre;
-    short int cantidad;
-
-    public:
-    objetos(){
-        this -> id = 0;
-        this -> nombre = "";
-        this -> cantidad = 0;
-    }
-    /*Resto de sets y gets*/
-}
-```
-Esta es la clase base de la cual salen el reto de clases para los objetos
-
-#### *Clase Arma*
-#### *Clase armadura*
-#### *Clase escudo*
-#### *Clase Posion*
-#### *Clse mochila*
