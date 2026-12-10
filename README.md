@@ -230,10 +230,48 @@ Gracias a los métodos virtuales y a la sobrescritura mediante `override`, es po
 
 ### *diseño del mapa*
     Se realizó el primer boceto del mapa de la mansión, en el
-    que se definió cómo estarán distribuidas las 13 habitaciones
+    que se definió cómo estarán distribuidas las 20 habitaciones
     del juego.
 
     Este boceto nos servirá como base para definir las medidas
     de cada habitación, sus conexiones, la ubicación de las puertas
     y los espacios por donde podrá moverse el personaje. También
     nos ayudará a diseñar las imágenes y texturas en pixel art.
+
+    [Consultar el boceto del mapa](accesorios/Fondos/boceto_mapa.pdf)
+
+## *Guion*
+
+### 1. El despertar
+
+El personaje despierta en H3, en el segundo piso de una mansión desconocida. Encuentra una espada junto a la cama y la recoge antes de salir. Al explorar descubre que la salida principal está cerrada y que tendrá que buscar una forma de escapar.
+
+### 2. Exploración del segundo piso
+
+Al salir de H3 puede recorrer el pasillo y visitar H1, donde encuentra la primera curación. En H2 se encuentra con el monstruo 1 y descubre la llave del billar sobre un mueble. En el cine se encuentra con el monstruo 2.
+
+Si se acerca a la entrada oculta del pasillo, descubre una habitación secreta que contiene el escudo.
+
+### 3. Descenso al primer piso
+
+El personaje baja al vestíbulo y puede explorar las habitaciones abiertas. En la cocina encuentra la segunda curación. En el comedor se enfrenta al monstruo 3 y en el garaje al monstruo 4.
+
+También puede recorrer el jardín y el almacén, donde encuentra la tercera y última curación.
+
+### 4. El billar y el acceso secreto
+
+Con la llave encontrada en H2, el personaje entra al billar, donde se encuentra con el monstruo 5. Dentro de la habitación encuentra la llave del sótano.
+
+Desde el billar puede pasar al baño y, al acercarse a la entrada oculta, descubrir la segunda habitación secreta, donde se encuentra la armadura.
+
+### 5. El sótano y la biblioteca
+
+El personaje entra al sótano con la llave obtenida en el billar y se enfrenta al monstruo 6. Entre los objetos del escenario encuentra la llave de la biblioteca.
+
+Regresa al segundo piso y entra en la biblioteca, donde lo espera el monstruo 7. En esta habitación encuentra la última llave, la de la puerta principal de la mansión.
+
+### 6. El escape
+
+Con la última llave en su poder, el personaje vuelve al vestíbulo, abre la puerta principal y logra escapar.
+
+La partida termina al salir de la mansión. El recorrido puede variar según las habitaciones que decida explorar; la armadura, el escudo y las tres curaciones son los únicos objetos adicionales a la espada y las llaves.
