@@ -21,6 +21,29 @@ class Objetos{
     inline void setCantidadObjetos(short int CantidadObjetos){this->CantidadObjetos = CantidadObjetos;}
     inline short int getCantidadObjetos() const {return CantidadObjetos;}
 
+    /*METODOS VIRTUALES DE FUNCIONES DERIVADAS*/
+
+    //ARMAS
+    virtual inline void setDannoArma(short int danno){return;}
+    virtual inline short int getDannoArma() const {return 0;}
+
+    //ARMADURAS
+    virtual inline void setAbsorcionDeDanno(float AbsorcionDeDanno){return;}
+    virtual inline float getAbsorcionDeDanno() const {return 0;}
+    virtual inline short int calcularAbsorcionDeDanno(short int dannoRecibido) const{return 0;}
+
+    //ESCUDO
+    virtual inline void setDurabilidad(short int durabilidad){return;}
+    virtual inline short int getDurabilidad() const {return 0;}
+    virtual inline void setEstaRoto(bool EstaRoto){return;}
+    virtual inline bool getEstaRoto() const {return false;}
+    virtual inline void PerderDurabilidad(short int dannoRecibido){return;}
+
+    //POSION
+    virtual void setCantidadDeCuracion(short int cantidadDeCuracion){return;}
+    virtual short int getCantidadDeCuracion() const {return 0;}
+
+    //Destructor
     virtual ~Objetos() = default;
 
 };
@@ -32,8 +55,8 @@ class armas : public Objetos{
     public:
     armas(short int IdObjeto, const std::string& nombreObjeto, short int CantidadObjetos, short int danno) : Objetos :: Objetos(IdObjeto, nombreObjeto, CantidadObjetos), danno(danno){}
 
-    inline void setDannoArma(short int danno){this->danno = danno;}
-    inline short int getDannoArma() const {return danno;}
+    inline void setDannoArma(short int danno) override {this->danno = danno;}
+    inline short int getDannoArma() const override {return danno;}
 };
 
 class armadura : public Objetos{
@@ -43,12 +66,10 @@ class armadura : public Objetos{
     public:
     armadura(short int IdObjeto, const std::string& nombreObjeto, short int CantidadObjetos, float AbsorcionDeDanno) : Objetos :: Objetos(IdObjeto, nombreObjeto, CantidadObjetos), AbsorcionDeDanno(AbsorcionDeDanno){}
 
-    inline void setAbsorcionDeDanno(float AbsorcionDeDanno){this->AbsorcionDeDanno = (AbsorcionDeDanno >= 0.0 && AbsorcionDeDanno <= 1.0 ? AbsorcionDeDanno : 0.0);}
-    inline float getAbsorcionDeDanno() const {return AbsorcionDeDanno;}
+    inline void setAbsorcionDeDanno(float AbsorcionDeDanno) override {this->AbsorcionDeDanno = (AbsorcionDeDanno >= 0.0 && AbsorcionDeDanno <= 1.0 ? AbsorcionDeDanno : 0.0);}
+    inline float getAbsorcionDeDanno() const override {return AbsorcionDeDanno;}
 
-    inline short int calcularAbsorcionDeDanno(short int dannoRecibido) const{return static_cast<short int>(AbsorcionDeDanno * dannoRecibido + 0.50);}
-
-    virtual ~armadura() = default;
+    inline short int calcularAbsorcionDeDanno(short int dannoRecibido) const override {return static_cast<short int>(AbsorcionDeDanno * dannoRecibido + 0.50);}
 };
 
 class escudo : public armadura{
@@ -59,13 +80,13 @@ class escudo : public armadura{
     public:
     escudo(short int IdObjeto, const std::string& nombreObjeto, short int CantidadObjetos, float AbsorcionDeDanno, short int durabilidad, bool EstaRoto) : armadura :: armadura(IdObjeto, nombreObjeto, CantidadObjetos, AbsorcionDeDanno), durabilidad(durabilidad), EstaRoto(EstaRoto){}
 
-    inline void setDurabilidad(short int durabilidad){this->durabilidad = durabilidad;}
-    inline short int getDurabilidad() const {return durabilidad;}
+    inline void setDurabilidad(short int durabilidad) override {this->durabilidad = durabilidad;}
+    inline short int getDurabilidad() const override {return durabilidad;}
 
-    inline void setEstaRoto(bool EstaRoto){this->EstaRoto = EstaRoto;}
-    inline bool getEstaRoto() const {return EstaRoto;}
+    inline void setEstaRoto(bool EstaRoto) override {this->EstaRoto = EstaRoto;}
+    inline bool getEstaRoto() const override {return EstaRoto;}
 
-    inline void PerderDurabilidad(short int dannoRecibido){
+    inline void PerderDurabilidad(short int dannoRecibido) override {
         if(EstaRoto)
             return;
         durabilidad -= calcularAbsorcionDeDanno(dannoRecibido);
@@ -82,8 +103,8 @@ class Posion : public Objetos{
     public:
     Posion(short int IdObjeto, const std::string& nombreObjeto, short int CantidadObjetos, short int CantidadDECuracion) : Objetos :: Objetos(IdObjeto, nombreObjeto, CantidadObjetos), cantidadDeCuracion(CantidadDECuracion){}
 
-    void setCantidadDeCuracion(short int cantidadDeCuracion){this->cantidadDeCuracion = cantidadDeCuracion;}
-    short int getCantidadDeCuracion() const {return cantidadDeCuracion;}
+    void setCantidadDeCuracion(short int cantidadDeCuracion) override {this->cantidadDeCuracion = cantidadDeCuracion;}
+    short int getCantidadDeCuracion() const override {return cantidadDeCuracion;}
 };
 
 #endif

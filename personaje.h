@@ -5,6 +5,7 @@
 #include <utility> //en esta nos permite trabajar con pares ordenados
 #include <SFML/Graphics.hpp> // libreria grafica
 #include "objetos.h" //permite trabajar la clase objetos
+#include "enemigos.h" // permite obtener las coordenadas del enemigo
 
 class Personaje{
     private:
@@ -21,6 +22,7 @@ class Personaje{
 
     inline void setVida(short int vida){this->vida = vida;}
     inline short int getVida() const {return vida;}
+    inline void PerderVidaPersonaje(short int danno) {vida -= danno;}
 
     inline void setCoordenadas(const std::pair<short int, short int>& coordenadas){this->coordenadas = coordenadas;}
     inline const std::pair<short int, short int> getCoordenadas() const {return coordenadas;}
@@ -39,7 +41,14 @@ class Jugador : public Personaje{
     armas* espacioDeArma;
 
     public:
-    void cambiarPosicion(){
+    Jugador(const std::string& nombre, short int vida, const std::pair<short int, short int>& coordenadas) : Personaje :: Personaje(nombre, vida, coordenadas), espacioDeArma(nullptr), espacioDeArmadura(nullptr){
+        inventario = new Objetos* [5];
+        for(int i = 0; i < 5; i++){
+            inventario[i] = nullptr;
+        }
+    }
+
+    void cambiarPosicion() override{
         if(sf::Keyboard::isKeyPressed(sf::Keyboard::Key::W) || sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Up))
             coordenadas.second++;
         if(sf::Keyboard::isKeyPressed(sf::Keyboard::Key::A) || sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Left))
@@ -50,13 +59,32 @@ class Jugador : public Personaje{
             coordenadas.first++;
     }
 
-    short int atacar(){
+    short int atacar() override {
         int i=0;
-        if(sf::Mouse::isButtonPressed(sf::Mouse::Button::Left) || sf::Keyboard::isKeyPressed(sf::Keyboard::Key::X)){
+        if(sf::Mouse::isButtonPressed(sf::Mouse::Button::Left) || sf::Keyboard::isKeyPressed(sf::Keyboard::Key::X) && !(sf::Keyboard::isKeyPressed(sf::Keyboard::Key::C) || sf::Mouse::isButtonPressed(sf::Mouse::Button::Right))){
             if(espacioDeArma == nullptr){return 1;}
             return 1 + espacioDeArma->getDannoArma();
         }
         return 0;
+    }
+
+    void recibirDanno(short int dannoRecibido){
+        int i = 0;
+
+        while(i < 5){
+            if(inventario[i]->getIdObjetos() == 0 && !inventario[i]->getEstaRoto() && (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::C) || sf::Mouse::isButtonPressed(sf::Mouse::Button::Right)) && !(sf::Mouse::isButtonPressed(sf::Mouse::Button::Left) || sf::Keyboard::isKeyPressed(sf::Keyboard::Key::X))){
+                inventario[i]->PerderDurabilidad(dannoRecibido);
+                dannoRecibido -= inventario[i]->calcularAbsorcionDeDanno(dannoRecibido);
+                break;
+            }
+            i++;
+        }
+
+        if(espacioDeArmadura != nullptr){
+            dannoRecibido -= espacioDeArmadura->calcularAbsorcionDeDanno(dannoRecibido);
+        }
+
+        PerderVidaPersonaje(dannoRecibido);
     }
 };
 
