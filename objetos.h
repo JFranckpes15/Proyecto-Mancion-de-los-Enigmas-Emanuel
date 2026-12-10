@@ -43,6 +43,9 @@ class Objetos{
     virtual void setCantidadDeCuracion(short int cantidadDeCuracion){return;}
     virtual short int getCantidadDeCuracion() const {return 0;}
 
+    //NOTAS
+    virtual const std::string& getTextoDeNota() const {return nullptr;}
+
     //Destructor
     virtual ~Objetos() = default;
 
@@ -105,6 +108,16 @@ class Posion : public Objetos{
 
     void setCantidadDeCuracion(short int cantidadDeCuracion) override {this->cantidadDeCuracion = cantidadDeCuracion;}
     short int getCantidadDeCuracion() const override {return cantidadDeCuracion;}
+};
+
+class Nota : public Objetos{
+    private:
+    std :: string texto;
+
+    public:
+    Nota(short int IdObjeto, const std::string& nombreObjeto, short int CantidadObjetos, const std::string& texto) : Objetos::Objetos(IdObjeto, nombreObjeto, CantidadObjetos), texto(texto){}
+
+    const std::string& getTextoDeNota() const override {return texto;}
 };
 
 #endif
