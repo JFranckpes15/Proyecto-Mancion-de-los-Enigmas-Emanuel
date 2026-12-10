@@ -1,10 +1,13 @@
 # PROYECTO MANSION DE LOS MISTERIOS
 
 ## **Integrantes**
-    >José Francisco Pérez Solórzano ID-572693
-    >Ulises Emanuel Medina Flores ID-
-    >Emanuel Pérez Flores ID- 569043
-    >Diego Anuar Barzalobre Palomino ID-574351
+    -José Francisco Pérez Solórzano ID- 572693
+    -Ulises Emanuel Medina Flores ID- 575433
+    -Emmanuel Pérez Flores ID- 569043
+    -Diego Anuar Barzalobre Palomino ID- 574351
+
+## **Interfaz Grafica**
+Se configuró el entorno de desarrollo (SFML) en Visual Studio Code utilizando la librería SFML 3.1.0 junto con el compilador MinGW (UCRT64) bajo el estándar C++17.
 
 ## **Descripcion General**
 El proyecto consta de un videojuego programado en c++, la libreria grafica empleada para esto es SMFL ademas de algunas librerias de autoria prpia del equipo, las cuales seran listadas con una descripcion del funcionamiento más adelante.
