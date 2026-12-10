@@ -1,5 +1,6 @@
 #ifndef PERSONAJE_H
 #define PERSONAJE_H
+#define TamannoDelInventario 10
 
 #include <string>
 #include <utility> //en esta nos permite trabajar con pares ordenados
@@ -42,7 +43,7 @@ class Jugador : public Personaje{
 
     public:
     Jugador(const std::string& nombre, short int vida, const std::pair<short int, short int>& coordenadas) : Personaje :: Personaje(nombre, vida, coordenadas), espacioDeArma(nullptr), espacioDeArmadura(nullptr){
-        inventario = new Objetos* [5];
+        inventario = new Objetos* [TamannoDelInventario];
         for(short int i = 0; i < 5; i++){
             inventario[i] = nullptr;
         }
@@ -71,7 +72,7 @@ class Jugador : public Personaje{
     void recibirDanno(short int dannoRecibido){
         short int i = 0;
 
-        while(i < 5){
+        while(i < TamannoDelInventario){
             if(inventario[i]->getIdObjetos() == 0 && !inventario[i]->getEstaRoto() && (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::C) || sf::Mouse::isButtonPressed(sf::Mouse::Button::Right)) && !(sf::Mouse::isButtonPressed(sf::Mouse::Button::Left) || sf::Keyboard::isKeyPressed(sf::Keyboard::Key::X))){
                 inventario[i]->PerderDurabilidad(dannoRecibido);
                 dannoRecibido -= inventario[i]->calcularAbsorcionDeDanno(dannoRecibido);
@@ -95,7 +96,7 @@ class Jugador : public Personaje{
 
     bool interatuarConPuertasCerradas(short int IdDeLaPuerta){
         short int i = 0;
-        while(i < 5){
+        while(i < TamannoDelInventario){
             if(/*Condicion de la puerta &&*/ inventario[i]->getIdObjetos() == IdDeLaPuerta && sf::Keyboard::isKeyPressed(sf::Keyboard::Key::E)){
                 inventario[i] = nullptr;
                 reubicarInventario(i);
@@ -117,7 +118,7 @@ class Jugador : public Personaje{
         if(!(/*Condicion para recoger objetos &&*/ sf::Keyboard::isKeyPressed(sf::Keyboard::Key::E)))
             return false;
         short int i = 0;
-        while(i < 5){
+        while(i < TamannoDelInventario){
             if(inventario[i] == nullptr)
             break;
         }
@@ -135,7 +136,7 @@ class Jugador : public Personaje{
     }
 
     void reubicarInventario(short int indice){
-        if (indice >= 5 || indice < 0)
+        if (indice >= TamannoDelInventario || indice < 0)
             return;
         for(short int i = indice; i < 4; i++)
             cambiarPosicionDelInventario(i, i+1);
