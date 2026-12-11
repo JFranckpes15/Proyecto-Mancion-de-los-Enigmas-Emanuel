@@ -194,4 +194,12 @@ class Mapa{ //Maneja la representación de las habitaciones
         std :: string getRutaImagenHabitacion(int posicion){// lo mismo pero con las imagenes y sus rutas
             return habitaciones[posicion].getRutaImagen();
         }
+
+        inline short int getAnchoHabitacion(int posicion){
+            return habitaciones[posicion].getAncho();
+        }
+
+        inline short int getAltoHabitacion(int posicion){
+            return habitaciones[posicion].getAlto();
+        }
 };
