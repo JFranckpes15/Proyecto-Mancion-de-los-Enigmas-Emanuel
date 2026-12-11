@@ -38,8 +38,11 @@ class Personaje{
 class Jugador : public Personaje{
     private:
     Objetos** inventario;
-    armadura* espacioDeArmadura;
-    armas* espacioDeArma;
+    Objetos* espacioDeArmadura;
+    Objetos* espacioDeArma;
+    bool inventarioAbierto = false;
+    short int objetoSeleccionado = 0;
+    std::string mensajeInventario;
 
     public:
     Jugador(const std::string& nombre, short int vida, const std::pair<short int, short int>& coordenadas) : Personaje :: Personaje(nombre, vida, coordenadas), espacioDeArma(nullptr), espacioDeArmadura(nullptr){
@@ -115,6 +118,15 @@ class Jugador : public Personaje{
     }
 
     bool RecogerObjeto(Objetos& ObjetoARecoger){
+        if(ObjetoARecoger.getEsEspada()){
+            *espacioDeArma = ObjetoARecoger;
+            return true;
+        }
+
+        if(ObjetoARecoger.getEsArmadura()){
+            espacioDeArmadura = &ObjetoARecoger;
+        }
+
         if(!(/*Condicion para recoger objetos &&*/ sf::Keyboard::isKeyPressed(sf::Keyboard::Key::E)))
             return false;
         short int i = 0;
