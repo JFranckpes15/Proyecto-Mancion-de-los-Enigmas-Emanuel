@@ -275,3 +275,29 @@ Regresa al segundo piso y entra en la biblioteca, donde lo espera el monstruo 7.
 Con la última llave en su poder, el personaje vuelve al vestíbulo, abre la puerta principal y logra escapar.
 
 La partida termina al salir de la mansión. El recorrido puede variar según las habitaciones que decida explorar; la armadura, el escudo y las tres curaciones son los únicos objetos adicionales a la espada y las llaves.
+
+## Registro de cambios — 11/12/2026
+
+### Sistema de inventario
+- Implementación de una interfaz gráfica de inventario accesible mediante la tecla `G`.
+- Incorporación de cinco espacios para el almacenamiento de objetos.
+- Visualización de los objetos mediante imágenes dentro del inventario.
+- Implementación del intercambio de posiciones entre objetos.
+- Reorganización automática del inventario, desplazando los espacios vacíos hacia el final.
+
+### Sistema de combate
+- Implementación de las interacciones de ataque del jugador.
+- Incorporación del cálculo de daño en función del arma disponible en el inventario.
+- Integración de objetos mediante herencia y polimorfismo.
+
+### Sistema de curación
+- Implementación del consumo de pociones.
+- Actualización de la vida del jugador al utilizar objetos curativos.
+- Corrección de errores al intentar superar el límite máximo de vida.
+- Validación del consumo consecutivo de pociones.
+
+### Mejoras generales
+- Incorporación de funciones auxiliares para la administración del inventario.
+- Corrección de errores durante la ejecución.
+- Realización de pruebas individuales de las funcionalidades implementadas.
+- Actualización del archivo `.gitignore` para excluir archivos de prueba, ejecutables temporales y configuraciones locales de Visual Studio Code.
