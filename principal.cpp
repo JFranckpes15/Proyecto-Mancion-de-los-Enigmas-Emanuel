@@ -7,6 +7,12 @@
 using namespace std;
 
 int main() {
+    while(true){
+        /*Aqui ira la ejecucion del juego*/
+
+        if(sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Escape))
+            break;
+    }
 
     return 0;
 }

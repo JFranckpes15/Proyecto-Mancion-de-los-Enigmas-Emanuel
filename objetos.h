@@ -26,10 +26,12 @@ class Objetos{
     //ARMAS
     virtual inline void setDannoArma(short int danno){return;}
     virtual inline short int getDannoArma() const {return 0;}
+    virtual inline bool getEsEspada() const{return false;}
 
     //ARMADURAS
     virtual inline void setAbsorcionDeDanno(float AbsorcionDeDanno){return;}
     virtual inline float getAbsorcionDeDanno() const {return 0;}
+    virtual inline bool getEsArmadura() const {return false;}
     virtual inline short int calcularAbsorcionDeDanno(short int dannoRecibido) const{return 0;}
 
     //ESCUDO
@@ -38,13 +40,17 @@ class Objetos{
     virtual inline void setEstaRoto(bool EstaRoto){return;}
     virtual inline bool getEstaRoto() const {return false;}
     virtual inline void PerderDurabilidad(short int dannoRecibido){return;}
+    virtual inline bool getEsEscudo() const {return false;}
 
     //POSION
     virtual void setCantidadDeCuracion(short int cantidadDeCuracion){return;}
     virtual short int getCantidadDeCuracion() const {return 0;}
 
     //NOTAS
-    virtual const std::string& getTextoDeNota() const {return nullptr;}
+    virtual const std::string& getTextoDeNota() const {
+    static const std::string textoVacio;
+    return textoVacio;
+}
 
     //Destructor
     virtual ~Objetos() = default;
@@ -54,23 +60,28 @@ class Objetos{
 class armas : public Objetos{
     private:
     short int danno;
+    bool EsEspada;
 
     public:
-    armas(short int IdObjeto, const std::string& nombreObjeto, short int CantidadObjetos, short int danno) : Objetos :: Objetos(IdObjeto, nombreObjeto, CantidadObjetos), danno(danno){}
+    armas(short int IdObjeto, const std::string& nombreObjeto, short int CantidadObjetos, short int danno) : Objetos :: Objetos(IdObjeto, nombreObjeto, CantidadObjetos), danno(danno), EsEspada(true){}
 
     inline void setDannoArma(short int danno) override {this->danno = danno;}
     inline short int getDannoArma() const override {return danno;}
+    inline bool getEsEspada() const override {return true;}
 };
 
 class armadura : public Objetos{
     private:
     float AbsorcionDeDanno;
+    bool EsArmadura;
 
     public:
-    armadura(short int IdObjeto, const std::string& nombreObjeto, short int CantidadObjetos, float AbsorcionDeDanno) : Objetos :: Objetos(IdObjeto, nombreObjeto, CantidadObjetos), AbsorcionDeDanno(AbsorcionDeDanno){}
+    armadura(short int IdObjeto, const std::string& nombreObjeto, short int CantidadObjetos, float AbsorcionDeDanno) : Objetos :: Objetos(IdObjeto, nombreObjeto, CantidadObjetos), AbsorcionDeDanno(AbsorcionDeDanno), EsArmadura(true){}
 
     inline void setAbsorcionDeDanno(float AbsorcionDeDanno) override {this->AbsorcionDeDanno = (AbsorcionDeDanno >= 0.0 && AbsorcionDeDanno <= 1.0 ? AbsorcionDeDanno : 0.0);}
     inline float getAbsorcionDeDanno() const override {return AbsorcionDeDanno;}
+
+    inline bool getEsArmadura() const override {return true;}
 
     inline short int calcularAbsorcionDeDanno(short int dannoRecibido) const override {return static_cast<short int>(AbsorcionDeDanno * dannoRecibido + 0.50);}
 };
@@ -88,6 +99,8 @@ class escudo : public armadura{
 
     inline void setEstaRoto(bool EstaRoto) override {this->EstaRoto = EstaRoto;}
     inline bool getEstaRoto() const override {return EstaRoto;}
+
+    inline bool getEsEscudo() const override {return true;}
 
     inline void PerderDurabilidad(short int dannoRecibido) override {
         if(EstaRoto)

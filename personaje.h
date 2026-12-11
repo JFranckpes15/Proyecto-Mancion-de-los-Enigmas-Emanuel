@@ -1,5 +1,7 @@
 #ifndef PERSONAJE_H
 #define PERSONAJE_H
+#define TamannoDelInventario 10
+#define VidaMaximaDeJugador 100
 
 #include <string>
 #include <utility> //en esta nos permite trabajar con pares ordenados
@@ -23,6 +25,12 @@ class Personaje{
     inline void setVida(short int vida){this->vida = vida;}
     inline short int getVida() const {return vida;}
     inline void PerderVidaPersonaje(short int danno) {vida -= danno;}
+    inline void SumarVidaPersonaje(short int curacion) {
+        if(vida + curacion <= VidaMaximaDeJugador)
+            vida += curacion;
+        else
+            vida = VidaMaximaDeJugador;
+    }
 
     inline void setCoordenadas(const std::pair<short int, short int>& coordenadas){this->coordenadas = coordenadas;}
     inline const std::pair<short int, short int> getCoordenadas() const {return coordenadas;}
@@ -37,16 +45,24 @@ class Personaje{
 class Jugador : public Personaje{
     private:
     Objetos** inventario;
-    armadura* espacioDeArmadura;
-    armas* espacioDeArma;
+    Objetos* espacioDeArmadura;
+    Objetos* espacioDeArma;
+    Objetos* espacioDeEscudo;
+    bool inventarioAbierto;
+    short int objetoSeleccionado;
+    std::string mensajeInventario;
 
     public:
-    Jugador(const std::string& nombre, short int vida, const std::pair<short int, short int>& coordenadas) : Personaje :: Personaje(nombre, vida, coordenadas), espacioDeArma(nullptr), espacioDeArmadura(nullptr){
-        inventario = new Objetos* [5];
-        for(int i = 0; i < 5; i++){
+    Jugador(const std::string& nombre, short int vida, const std::pair<short int, short int>& coordenadas) : Personaje :: Personaje(nombre, vida, coordenadas), espacioDeArma(nullptr), espacioDeArmadura(nullptr), espacioDeEscudo(nullptr), inventarioAbierto(false), objetoSeleccionado(0) {
+        inventario = new Objetos* [TamannoDelInventario];
+        for(short int i = 0; i < TamannoDelInventario; i++){
             inventario[i] = nullptr;
         }
     }
+
+    inline const Objetos* getArmaEquipada() const {return espacioDeArma;}
+    inline const Objetos* getArmaduraEquipada() const {return espacioDeArmadura;}
+    inline const Objetos* getEscudoEquipado() const {return espacioDeEscudo;}
 
     void cambiarPosicion() override{
         if(sf::Keyboard::isKeyPressed(sf::Keyboard::Key::W) || sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Up))
@@ -60,7 +76,7 @@ class Jugador : public Personaje{
     }
 
     short int atacar() override {
-        int i=0;
+        short int i=0;
         if(sf::Mouse::isButtonPressed(sf::Mouse::Button::Left) || sf::Keyboard::isKeyPressed(sf::Keyboard::Key::X) && !(sf::Keyboard::isKeyPressed(sf::Keyboard::Key::C) || sf::Mouse::isButtonPressed(sf::Mouse::Button::Right))){
             if(espacioDeArma == nullptr){return 1;}
             return 1 + espacioDeArma->getDannoArma();
@@ -69,9 +85,9 @@ class Jugador : public Personaje{
     }
 
     void recibirDanno(short int dannoRecibido){
-        int i = 0;
+        short int i = 0;
 
-        while(i < 5){
+        while(i < TamannoDelInventario){
             if(inventario[i]->getIdObjetos() == 0 && !inventario[i]->getEstaRoto() && (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::C) || sf::Mouse::isButtonPressed(sf::Mouse::Button::Right)) && !(sf::Mouse::isButtonPressed(sf::Mouse::Button::Left) || sf::Keyboard::isKeyPressed(sf::Keyboard::Key::X))){
                 inventario[i]->PerderDurabilidad(dannoRecibido);
                 dannoRecibido -= inventario[i]->calcularAbsorcionDeDanno(dannoRecibido);
@@ -85,6 +101,104 @@ class Jugador : public Personaje{
         }
 
         PerderVidaPersonaje(dannoRecibido);
+    }
+
+    bool interactuarConPuertasSecretas(){
+        if(/*CONDICION DE LA PUERTA &&*/ sf::Keyboard::isKeyPressed(sf::Keyboard::Key::E))
+            return true;
+        return false;
+    }
+
+    bool interatuarConPuertasCerradas(short int IdDeLaPuerta){
+        short int i = 0;
+        while(i < TamannoDelInventario){
+            if(/*Condicion de la puerta &&*/ inventario[i]->getIdObjetos() == IdDeLaPuerta && sf::Keyboard::isKeyPressed(sf::Keyboard::Key::E)){
+                inventario[i] = nullptr;
+                reubicarInventario(i);
+                return true;
+            }
+            i++;
+        }
+        return false;
+    }
+
+    void abrirElInventario() {
+    inventarioAbierto = !inventarioAbierto;
+}
+
+    bool estaAbiertoElInventario() const {
+        return inventarioAbierto;
+    }
+
+    const Objetos* getObjetoDelInventario(int indice) const {
+        if (indice < 0 || indice >= TamannoDelInventario) {
+            return nullptr;
+        }
+
+        return inventario[indice];
+    }
+
+    bool RecogerObjeto(Objetos& ObjetoARecoger){
+        if(!sf::Keyboard::isKeyPressed(sf::Keyboard::Key::E)){
+            return false;
+        }
+
+        if(ObjetoARecoger.getEsEspada() && espacioDeArma == nullptr){
+            espacioDeArma = &ObjetoARecoger;
+            return true;
+        }
+
+        if(ObjetoARecoger.getEsArmadura() && espacioDeArmadura == nullptr && !ObjetoARecoger.getEsEscudo()){
+            espacioDeArmadura = &ObjetoARecoger;
+            return true;
+        }
+
+        if(ObjetoARecoger.getEsEscudo() && espacioDeEscudo == nullptr){
+            espacioDeEscudo = &ObjetoARecoger;
+            return true;
+        }
+        short int i;
+        for(i = 0; i < TamannoDelInventario; ++i){
+            if(inventario[i] == nullptr){
+                inventario[i] = &ObjetoARecoger;
+                return true;
+            }
+        }
+        if(i == TamannoDelInventario)
+            return false;
+    }
+
+    void cambiarPosicionDelInventario(short int A, short int B){
+        Objetos* auxiliar = nullptr;
+        auxiliar = inventario[A];
+        inventario[A] = inventario[B];
+        inventario[B] = auxiliar;
+    }
+
+    void reubicarInventario(short int indice){
+        if (indice >= TamannoDelInventario || indice < 0)
+            return;
+        for(short int i = indice; i < TamannoDelInventario - 1; i++)
+            cambiarPosicionDelInventario(i, i+1);
+    }
+
+    bool consumirPosion(){
+        if(!sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Z))
+            return false;
+
+        short int i = 0;
+        while(i < TamannoDelInventario){
+            if(inventario[i] != nullptr){
+                if(inventario[i]->getIdObjetos() == 0 /*ID DE POSION*/){
+                    SumarVidaPersonaje(inventario[i]->getCantidadDeCuracion());
+                    inventario[i] = nullptr;
+                    reubicarInventario(i);
+                    return true;
+                }
+                i++;
+            }
+        }
+        return false;
     }
 };
 
