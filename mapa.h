@@ -1,4 +1,6 @@
 #include <iostream>
+#include <vector>
+#include <string>
 
 
 class habitacionEnMapa {
@@ -8,6 +10,7 @@ class habitacionEnMapa {
         short int ancho; //Espacio horizontal de la habitacion
         short int alto; //Espacio vertical de la habitacion
         std :: string rutaImagen; //sirve para guardar la ruta de la imagen
+        std :: vector<std :: vector<short int>> matrizColision; //cada habitacion tendrá su matriz de colision
 
     public:
         habitacionEnMapa(){ //Constructor por defecto
@@ -58,7 +61,29 @@ class habitacionEnMapa {
         return rutaImagen;
     }
 
+    inline void inicializarMatrizColision(){
+        matrizColision.assign(alto, std :: vector<short int>(ancho, 0));
+    }
+
+    inline void setCelda(short int x, short int y, short int valor){ //se modifica el valor de la celda que se busca dependiendo las cordenadas con x y y, cambiando el valor
+        if(x >= 0 && x < ancho && y >= 0 && y < alto){
+            matrizColision[y][x] = valor;
+        }
+    }
+
+    inline short int getCelda(short int x, short int y){// con esta podemos revisar qué hay en esa celda de la matriz
+        if(x >= 0 && x < ancho && y >= 0 && y < alto){
+            return matrizColision[y][x];
+        }
+        return 1;
+    }
+
+    inline bool puedeCaminar(short int x, short int y){// si el espacio está en 0 pues se puede pasar y sino regresa un false 
+        return getCelda(x, y) == 0;
+    }
 };
+
+
 
 class Mapa{ //Maneja la representación de las habitaciones
     private:
@@ -185,8 +210,13 @@ class Mapa{ //Maneja la representación de las habitaciones
             habitaciones[19].setAncho(13);
             habitaciones[19].setAlto(5);
             habitaciones[19].setRutaImagen("accesorios/Fondos/H_S_2.png");
+
+            //Inicializacion de las matrices de colision
+            for(short int i = 0; i < 20; i++){
+                habitaciones[i].inicializarMatrizColision();
+            }
         }
-        
+
         short int getIdHabitacion(int posicion){ //sirve para consultador los Id's desde fuera de la clase Mapa porque pues están en priv
             return habitaciones[posicion].getId();
         }
@@ -202,4 +232,4 @@ class Mapa{ //Maneja la representación de las habitaciones
         inline short int getAltoHabitacion(int posicion){
             return habitaciones[posicion].getAlto();
         }
-};
+    };
