@@ -40,14 +40,15 @@ class Jugador : public Personaje{
     Objetos** inventario;
     Objetos* espacioDeArmadura;
     Objetos* espacioDeArma;
-    bool inventarioAbierto = false;
-    short int objetoSeleccionado = 0;
+    Objetos* espacioDeEscudo;
+    bool inventarioAbierto;
+    short int objetoSeleccionado;
     std::string mensajeInventario;
 
     public:
-    Jugador(const std::string& nombre, short int vida, const std::pair<short int, short int>& coordenadas) : Personaje :: Personaje(nombre, vida, coordenadas), espacioDeArma(nullptr), espacioDeArmadura(nullptr){
+    Jugador(const std::string& nombre, short int vida, const std::pair<short int, short int>& coordenadas) : Personaje :: Personaje(nombre, vida, coordenadas), espacioDeArma(nullptr), espacioDeArmadura(nullptr), inventarioAbierto(false), objetoSeleccionado(0) {
         inventario = new Objetos* [TamannoDelInventario];
-        for(short int i = 0; i < 5; i++){
+        for(short int i = 0; i < TamannoDelInventario; i++){
             inventario[i] = nullptr;
         }
     }
@@ -110,34 +111,49 @@ class Jugador : public Personaje{
         return false;
     }
 
-    void abrirElInventario(){
-        if(sf::Keyboard::isKeyPressed(sf::Keyboard::Key::G)){
-            sf::sleep(sf::seconds(1));
-            /*Uso de la imagen del inventario*/
+    void abrirElInventario() {
+    inventarioAbierto = !inventarioAbierto;
+}
+
+    bool estaAbiertoElInventario() const {
+        return inventarioAbierto;
+    }
+
+    const Objetos* getObjetoDelInventario(int indice) const {
+        if (indice < 0 || indice >= TamannoDelInventario) {
+            return nullptr;
         }
+
+        return inventario[indice];
     }
 
     bool RecogerObjeto(Objetos& ObjetoARecoger){
-        if(ObjetoARecoger.getEsEspada()){
+        if(ObjetoARecoger.getEsEspada() && espacioDeArma == nullptr){
             *espacioDeArma = ObjetoARecoger;
             return true;
         }
 
-        if(ObjetoARecoger.getEsArmadura()){
+        if(ObjetoARecoger.getEsArmadura() && espacioDeArmadura == nullptr){
             espacioDeArmadura = &ObjetoARecoger;
+            return true;
+        }
+
+        if(ObjetoARecoger.getEsEscudo() && espacioDeEscudo == nullptr){
+            espacioDeEscudo = &ObjetoARecoger;
+            return true;
         }
 
         if(!(/*Condicion para recoger objetos &&*/ sf::Keyboard::isKeyPressed(sf::Keyboard::Key::E)))
             return false;
-        short int i = 0;
-        while(i < TamannoDelInventario){
-            if(inventario[i] == nullptr)
-            break;
+        short int i;
+        for(i = 0; i < TamannoDelInventario; ++i){
+            if(inventario[i] == nullptr){
+                inventario[i] = &ObjetoARecoger;
+                return true;
+            }
         }
-        if(i == 5)
+        if(i == TamannoDelInventario)
             return false;
-
-        *inventario[i] = ObjetoARecoger;
     }
 
     void cambiarPosicionDelInventario(short int A, short int B){
@@ -150,7 +166,7 @@ class Jugador : public Personaje{
     void reubicarInventario(short int indice){
         if (indice >= TamannoDelInventario || indice < 0)
             return;
-        for(short int i = indice; i < 4; i++)
+        for(short int i = indice; i < TamannoDelInventario - 1; i++)
             cambiarPosicionDelInventario(i, i+1);
     }
 };

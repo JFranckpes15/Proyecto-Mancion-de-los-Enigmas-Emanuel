@@ -40,6 +40,7 @@ class Objetos{
     virtual inline void setEstaRoto(bool EstaRoto){return;}
     virtual inline bool getEstaRoto() const {return false;}
     virtual inline void PerderDurabilidad(short int dannoRecibido){return;}
+    virtual inline bool getEsEscudo() const {return false;}
 
     //POSION
     virtual void setCantidadDeCuracion(short int cantidadDeCuracion){return;}
@@ -89,6 +90,7 @@ class escudo : public armadura{
     private:
     short int durabilidad;
     bool EstaRoto;
+    bool EsEscudo;
 
     public:
     escudo(short int IdObjeto, const std::string& nombreObjeto, short int CantidadObjetos, float AbsorcionDeDanno, short int durabilidad, bool EstaRoto) : armadura :: armadura(IdObjeto, nombreObjeto, CantidadObjetos, AbsorcionDeDanno), durabilidad(durabilidad), EstaRoto(EstaRoto){}
@@ -98,6 +100,8 @@ class escudo : public armadura{
 
     inline void setEstaRoto(bool EstaRoto) override {this->EstaRoto = EstaRoto;}
     inline bool getEstaRoto() const override {return EstaRoto;}
+
+    inline bool getEsEscudo() const override {return true;}
 
     inline void PerderDurabilidad(short int dannoRecibido) override {
         if(EstaRoto)
