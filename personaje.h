@@ -1,6 +1,7 @@
 #ifndef PERSONAJE_H
 #define PERSONAJE_H
 #define TamannoDelInventario 10
+#define VidaMaximaDeJugador 100
 
 #include <string>
 #include <utility> //en esta nos permite trabajar con pares ordenados
@@ -24,6 +25,12 @@ class Personaje{
     inline void setVida(short int vida){this->vida = vida;}
     inline short int getVida() const {return vida;}
     inline void PerderVidaPersonaje(short int danno) {vida -= danno;}
+    inline void SumarVidaPersonaje(short int curacion) {
+        if(vida + curacion <= VidaMaximaDeJugador)
+            vida += curacion;
+        else
+            vida = VidaMaximaDeJugador;
+    }
 
     inline void setCoordenadas(const std::pair<short int, short int>& coordenadas){this->coordenadas = coordenadas;}
     inline const std::pair<short int, short int> getCoordenadas() const {return coordenadas;}
@@ -132,12 +139,14 @@ class Jugador : public Personaje{
     }
 
     bool RecogerObjeto(Objetos& ObjetoARecoger){
-        if(sf::Keyboard::isKeyPressed(sf::Keyboard::Key::E)){
+        if(!sf::Keyboard::isKeyPressed(sf::Keyboard::Key::E)){
+            return false;
+        }
 
-            if(ObjetoARecoger.getEsEspada() && espacioDeArma == nullptr){
-                *espacioDeArma = ObjetoARecoger;
-                return true;
-            }
+        if(ObjetoARecoger.getEsEspada() && espacioDeArma == nullptr){
+            espacioDeArma = &ObjetoARecoger;
+            return true;
+        }
 
         if(ObjetoARecoger.getEsArmadura() && espacioDeArmadura == nullptr && !ObjetoARecoger.getEsEscudo()){
             espacioDeArmadura = &ObjetoARecoger;
@@ -148,10 +157,6 @@ class Jugador : public Personaje{
             espacioDeEscudo = &ObjetoARecoger;
             return true;
         }
-        }
-
-        if(!(/*Condicion para recoger objetos &&*/ sf::Keyboard::isKeyPressed(sf::Keyboard::Key::E)))
-            return false;
         short int i;
         for(i = 0; i < TamannoDelInventario; ++i){
             if(inventario[i] == nullptr){
@@ -175,6 +180,25 @@ class Jugador : public Personaje{
             return;
         for(short int i = indice; i < TamannoDelInventario - 1; i++)
             cambiarPosicionDelInventario(i, i+1);
+    }
+
+    bool consumirPosion(){
+        if(!sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Z))
+            return false;
+
+        short int i = 0;
+        while(i < TamannoDelInventario){
+            if(inventario[i] != nullptr){
+                if(inventario[i]->getIdObjetos() == 0 /*ID DE POSION*/){
+                    SumarVidaPersonaje(inventario[i]->getCantidadDeCuracion());
+                    inventario[i] = nullptr;
+                    reubicarInventario(i);
+                    return true;
+                }
+                i++;
+            }
+        }
+        return false;
     }
 };
 
