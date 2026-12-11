@@ -2,6 +2,9 @@
 #include <vector>
 #include <string>
 
+constexpr short int TAM_UNIDAD = 64;// el constexpr sirve para que el valor se conozca desde que se compila // la unidad nos dice el tamaño en pixeles de cada unidad del boceto del mapa
+constexpr short int TAM_CELDA = 32; //el tamaño de las celdas para la colision
+constexpr short int SUBDIVISION = TAM_UNIDAD / TAM_CELDA;
 
 class habitacionEnMapa {
     private:
@@ -62,24 +65,38 @@ class habitacionEnMapa {
     }
 
     inline void inicializarMatrizColision(){
-        matrizColision.assign(alto, std :: vector<short int>(ancho, 0));
+        matrizColision.assign(
+            getFilasColision(),
+            std :: vector<short int>(getColumnasColision(), 0)//ahora se usan las dimensiones de colision
+        );
     }
 
-    inline void setCelda(short int x, short int y, short int valor){ //se modifica el valor de la celda que se busca dependiendo las cordenadas con x y y, cambiando el valor
-        if(x >= 0 && x < ancho && y >= 0 && y < alto){
+    inline void setCelda(short int x, short int y, short int valor){ //Modifica el valor de una celda dependiendo de sus coordenadas
+        if(x >= 0 && x < getColumnasColision() &&
+        y >= 0 && y < getFilasColision()){ //Verifica que las coordenadas esten dentro de la matriz
             matrizColision[y][x] = valor;
         }
     }
 
-    inline short int getCelda(short int x, short int y){// con esta podemos revisar qué hay en esa celda de la matriz
-        if(x >= 0 && x < ancho && y >= 0 && y < alto){
+    inline short int getCelda(short int x, short int y){ //Permite consultar que hay en una celda de la habitacion
+        if(x >= 0 && x < getColumnasColision() &&
+        y >= 0 && y < getFilasColision()){
             return matrizColision[y][x];
         }
-        return 1;
+        return 1; //Si las coordenadas estan fuera de la matriz se considera un obstaculo
     }
 
     inline bool puedeCaminar(short int x, short int y){// si el espacio está en 0 pues se puede pasar y sino regresa un false 
-        return getCelda(x, y) == 0;
+        short int valor = getCelda(x, y);
+        return valor == 0 || valor == 2; //el 0 es un espacio libre y el 2 es una puerta abierta
+    }
+
+    inline short int getColumnasColision(){//con estos dos sabremos la dimension para la colision gracias al ancho y alto original * los pixeles
+        return ancho * SUBDIVISION;
+    }
+
+    inline short int getFilasColision(){
+        return alto * SUBDIVISION;
     }
 };
 
