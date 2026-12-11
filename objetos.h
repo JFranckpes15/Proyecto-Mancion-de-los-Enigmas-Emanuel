@@ -90,7 +90,6 @@ class escudo : public armadura{
     private:
     short int durabilidad;
     bool EstaRoto;
-    bool EsEscudo;
 
     public:
     escudo(short int IdObjeto, const std::string& nombreObjeto, short int CantidadObjetos, float AbsorcionDeDanno, short int durabilidad, bool EstaRoto) : armadura :: armadura(IdObjeto, nombreObjeto, CantidadObjetos, AbsorcionDeDanno), durabilidad(durabilidad), EstaRoto(EstaRoto){}

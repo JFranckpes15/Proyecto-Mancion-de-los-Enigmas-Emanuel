@@ -46,12 +46,16 @@ class Jugador : public Personaje{
     std::string mensajeInventario;
 
     public:
-    Jugador(const std::string& nombre, short int vida, const std::pair<short int, short int>& coordenadas) : Personaje :: Personaje(nombre, vida, coordenadas), espacioDeArma(nullptr), espacioDeArmadura(nullptr), inventarioAbierto(false), objetoSeleccionado(0) {
+    Jugador(const std::string& nombre, short int vida, const std::pair<short int, short int>& coordenadas) : Personaje :: Personaje(nombre, vida, coordenadas), espacioDeArma(nullptr), espacioDeArmadura(nullptr), espacioDeEscudo(nullptr), inventarioAbierto(false), objetoSeleccionado(0) {
         inventario = new Objetos* [TamannoDelInventario];
         for(short int i = 0; i < TamannoDelInventario; i++){
             inventario[i] = nullptr;
         }
     }
+
+    inline const Objetos* getArmaEquipada() const {return espacioDeArma;}
+    inline const Objetos* getArmaduraEquipada() const {return espacioDeArmadura;}
+    inline const Objetos* getEscudoEquipado() const {return espacioDeEscudo;}
 
     void cambiarPosicion() override{
         if(sf::Keyboard::isKeyPressed(sf::Keyboard::Key::W) || sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Up))
@@ -128,12 +132,14 @@ class Jugador : public Personaje{
     }
 
     bool RecogerObjeto(Objetos& ObjetoARecoger){
-        if(ObjetoARecoger.getEsEspada() && espacioDeArma == nullptr){
-            *espacioDeArma = ObjetoARecoger;
-            return true;
-        }
+        if(sf::Keyboard::isKeyPressed(sf::Keyboard::Key::E)){
 
-        if(ObjetoARecoger.getEsArmadura() && espacioDeArmadura == nullptr){
+            if(ObjetoARecoger.getEsEspada() && espacioDeArma == nullptr){
+                *espacioDeArma = ObjetoARecoger;
+                return true;
+            }
+
+        if(ObjetoARecoger.getEsArmadura() && espacioDeArmadura == nullptr && !ObjetoARecoger.getEsEscudo()){
             espacioDeArmadura = &ObjetoARecoger;
             return true;
         }
@@ -141,6 +147,7 @@ class Jugador : public Personaje{
         if(ObjetoARecoger.getEsEscudo() && espacioDeEscudo == nullptr){
             espacioDeEscudo = &ObjetoARecoger;
             return true;
+        }
         }
 
         if(!(/*Condicion para recoger objetos &&*/ sf::Keyboard::isKeyPressed(sf::Keyboard::Key::E)))
