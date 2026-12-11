@@ -1,6 +1,6 @@
 #include <iostream>
-#include <queue> //Implenta el algoritmo BFS
-#include <vector> ///Almacenar la lista de adyacencia, vertices visitados y rutas
+#include <queue> //Para implementar el algoritmo BFS
+#include <vector> //Almacenar la lista de adyacencia, vertices visitados y rutas
 
 class Conexion{
     private:
@@ -50,9 +50,27 @@ class Grafo{
         std :: vector<Conexion> adyacencia[20]; //Arreglo que representa las 20 habitaciones
 
     public:
-        void ConectarHabitaciones(short int origen, short int destino, bool bloqueada, bool secreta, bool descubierta){//Permite conectar dos habitaciones
-            adyacencia[origen].push_back(Conexion(destino, bloqueada, secreta, descubierta));//Agrega la conexion de la habitacion origen a la habitacion destino
-            adyacencia[destino].push_back(Conexion(origen, bloqueada, secreta, descubierta));//Agrega la conexion de la habitacion destino a la habitacion origen
+        void ConectarHabitaciones(short int origen, short int destino, bool bloqueada, bool secreta, bool descubierta){
+            //Valida que los ID se encuentren dentro del rango de habitaciones
+            if(origen < 0 || origen >= 20 || destino < 0 || destino >= 20){
+                return;
+            }
+
+            //Evita conectar una habitacion consigo misma
+            if(origen == destino){
+                return;
+            }
+
+            //Evita registrar conexiones duplicadas
+            if(ExisteConexion(origen, destino)){
+                return;
+            }
+
+            //Agrega la conexion de origen a destino
+            adyacencia[origen].push_back(Conexion(destino, bloqueada, secreta, descubierta));
+
+            //Agrega la conexion inversa porque el grafo es no dirigido
+            adyacencia[destino].push_back(Conexion(origen, bloqueada, secreta, descubierta));
         }
     
         Grafo(){
@@ -82,4 +100,148 @@ class Grafo{
             ConectarHabitaciones(13, 19, false, true, false);//Pasillo - H_secreta_2
         }
 
+        //Metodo que verifica si existe una conexion directa entre dos habitaciones
+        bool ExisteConexion(int origen, int destino){
+            //Valida que los ID de las habitaciones sean correctos
+            if(origen < 0 || origen >= 20 || destino < 0 || destino >= 20){
+                return false;
+            }
+            //Recorre las conexiones de la habitacion de origen
+            for(int i = 0; i < adyacencia[origen].size(); i++){
+                if(adyacencia[origen][i].getDestino() == destino){
+                    return true;
+                }
+            }
+            return false; //No se encontro la conexion
+        }
+
+        //Metodo que verifica si una conexion entre dos habitaciones esta bloqueada
+        bool EstaBloqueada(int origen, int destino){
+            //Valida que los ID de las habitaciones sean correctos
+            if(origen < 0 || origen >= 20 || destino < 0 || destino >= 20){
+                return false;
+            }
+
+            //Recorre las conexiones de la habitacion de origen
+            for(int i = 0; i < adyacencia[origen].size(); i++){
+                //Busca la conexion con la habitacion de destino
+                if(adyacencia[origen][i].getDestino() == destino){
+                    return adyacencia[origen][i].getBloqueada();
+                }
+            }
+            return false; //No se encontro la conexion
+        }
+
+        //Metodo que verifica si una conexion corresponde a un pasadizo secreto
+        bool EsSecreta(int origen, int destino){
+            //Valida que los ID de las habitaciones sean correctos
+            if(origen < 0 || origen >= 20 || destino < 0 || destino >= 20){
+                return false;
+            }
+
+            //Recorre las conexiones de la habitacion de origen
+            for(int i = 0; i < adyacencia[origen].size(); i++){
+                //Busca la conexion y consulta si es secreta
+                if(adyacencia[origen][i].getDestino() == destino){
+                    return adyacencia[origen][i].getSecreta();
+                }
+            }
+            return false; //No se encontro la conexion
+        }
+
+        //Metodo que verifica si el jugador ya descubrio una conexion
+        bool EstaDescubierta(int origen, int destino){
+
+            //Valida que los ID de las habitaciones sean correctos
+            if(origen < 0 || origen >= 20 || destino < 0 || destino >= 20){
+                return false;
+            }
+
+            //Recorre las conexiones de la habitacion de origen
+            for(int i = 0; i < adyacencia[origen].size(); i++){
+
+                //Busca la conexion y consulta si fue descubierta
+                if(adyacencia[origen][i].getDestino() == destino){
+                    return adyacencia[origen][i].getDescubierta();
+                }
+            }
+
+            return false; //No se encontro la conexion
+        }
+
+        //Metodo que determina si el jugador puede pasar de una habitacion a otra
+        bool PuedePasar(int origen, int destino){
+
+            //Verifica que exista una conexion entre las habitaciones
+            if(!ExisteConexion(origen, destino)){
+                return false;
+            }
+
+            //Impide el acceso si la conexion esta bloqueada
+            if(EstaBloqueada(origen, destino)){
+                return false;
+            }
+
+            //Impide el acceso si el pasadizo es secreto y aun no se descubre
+            if(EsSecreta(origen, destino) && !EstaDescubierta(origen, destino)){
+                return false;
+            }
+
+            return true; //El jugador puede atravesar la conexion
+        }
+        /*Aqui se terminaron los metodos de consultas de las conexiones*/
+
+        //Metodo que permite desbloquear una conexion entre dos habitaciones
+        void DesbloquearConexion(int origen, int destino){
+            //Verifica que exista la conexion entre las habitaciones
+            if(!ExisteConexion(origen, destino)){
+                return;
+            }
+            
+            //Desbloquea la conexion de origen a destino
+            for(int i = 0; i < adyacencia[origen].size(); i++){
+                if(adyacencia[origen][i].getDestino() == destino){
+                    adyacencia[origen][i].setBloqueada(false);
+                    break;
+                }
+            }
+
+            //Desbloquea la conexion inversa porque el grafo es no dirigido
+            for(int i = 0; i < adyacencia[destino].size(); i++){
+                if(adyacencia[destino][i].getDestino() == origen){
+                    adyacencia[destino][i].setBloqueada(false);
+                    break;
+                }
+            }
+        }
+
+        //Metodo que permite registrar el descubrimiento de un pasadizo secreto
+        void DescubrirConexion(int origen, int destino){
+            //Verifica que exista la conexion
+            if(!ExisteConexion(origen, destino)){
+                return;
+            }
+
+            //Verifica que la conexion sea secreta
+            if(!EsSecreta(origen, destino)){
+                return;
+            }
+
+            //Registra el descubrimiento de origen a destino
+            for(int i = 0; i < adyacencia[origen].size(); i++){
+                if(adyacencia[origen][i].getDestino() == destino){
+                    adyacencia[origen][i].setDescubierta(true);
+                    break;
+                }
+            }
+
+            //Registra el descubrimiento de la conexion inversa
+            for(int i = 0; i < adyacencia[destino].size(); i++){
+                if(adyacencia[destino][i].getDestino() == origen){
+                    adyacencia[destino][i].setDescubierta(true);
+                    break;
+                }
+            }
+        }
+        /*Fin de los metodos de modificacion de las conexiones*/
 };
