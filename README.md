@@ -227,3 +227,81 @@ Una de las principales razones para implementar esta estructura fue permitir que
 De esta manera, el inventario puede contener armas, armaduras, escudos y pociones sin necesidad de crear un arreglo independiente para cada tipo de objeto.
 
 Gracias a los métodos virtuales y a la sobrescritura mediante `override`, es posible acceder a las propiedades particulares de cada objeto a través de un puntero de tipo `Objetos`, permitiendo que se ejecute la implementación correspondiente a la clase real del objeto.
+## **Novedades 13-12-26**
+
+### *personaje.h*
+
+#### `Movimiento del jugador`
+
+Se agregó a la clase `Personaje` el atributo protegido `habitacionActual`, pues podemos tener las mismas coordenadas en dos habitaciones distintas. También se agregaron sus respectivos métodos `setHabitacionActual()` y `getHabitacionActual()`.
+
+Se modificó el método `cambiarPosicion()` tanto en la clase padre como en la clase `Jugador`. Ahora recibe por referencia el mapa y el grafo.
+
+```cpp
+void cambiarPosicion(Mapa& mapa, Grafo& grafo) override
+```
+
+Antes modificábamos directamente las coordenadas del jugador al presionar una tecla. Ahora guardamos el desplazamiento en dos variables de tipo *short int*, `dx` y `dy`, y revisamos la casilla a la que se quiere mover el jugador antes de cambiar sus coordenadas.
+
+Se corrigió el tiempo entre movimientos y se agregó el método `puedeDesplazarseEnElMapa()`. Cuando el jugador se mueve en diagonal se revisan también las dos casillas laterales, pues de otra forma podía pasar entre las esquinas de dos paredes.
+
+#### `Cambio de habitación e interacción con puertas`
+
+Se agregó el método `cambiarHabitacion()`. Mediante `getDestinoPuerta()` obtenemos el número de la habitación a la que conduce la puerta y con `getPosicionLlegada()` obtenemos las coordenadas en las que aparecerá el jugador tomando en cuenta de dónde viene.
+
+- Para cruzar una puerta el jugador debe moverse hacia ella de forma horizontal o vertical.
+- Si la puerta está cerrada se presiona la tecla **E** al intentar cruzarla. Se utiliza una sola llave del inventario y se desbloquea la conexión en ambos sentidos.
+- Si se trata de un pasadizo secreto se utiliza la tecla **E** para descubrirlo. El descubrimiento se registra en el grafo, por lo que al regresar ya no se tiene que descubrir nuevamente.
+
+Antes de cambiar la habitación y las coordenadas del jugador se revisa mediante `PuedePasar()` que el grafo permita el paso.
+
+#### `Inventario`
+
+Se modificó el inventario del jugador para manejar 10 espacios mediante un arreglo de punteros de tipo `Objetos*`. Se cuenta también con un espacio para el arma, otro para la armadura y otro para el escudo. Al recoger alguno de estos objetos se equipa directamente si su espacio está libre.
+
+Se corrigieron los métodos `tieneObjeto()` y `buscarPilaDisponible()`. Ahora se revisa que el objeto no se encuentre ya en el inventario o equipado y se buscan pilas del mismo ID que todavía tengan espacio.
+
+Se modificó el método `RecogerObjeto()` para permitir recoger una parte de los objetos de una misma pila. Por ejemplo, si tenemos 4 pociones, los demás espacios del inventario están ocupados y encontramos 3 pociones del mismo tipo, se recoge una y las otras 2 se quedan en la habitación.
+
+Al consumir una poción con la tecla **Z** se resta una unidad. Cuando se termina la pila se libera el espacio y se reacomoda el inventario mediante `reubicarInventario()`. Lo mismo se hace con el espacio de la llave al utilizarla.
+
+### *objetos.h*
+
+Se agregó la clase `Llave` derivada de `Objetos` y el método virtual `EsLlave()`. Las llaves no son apilables y cualquiera de ellas sirve para abrir una puerta cerrada.
+
+Se modificó el manejo de las cantidades mediante `setCantidadObjetos()`, `getCantidadObjetos()`, `EsApilable()` y `CantidadMaxima()`. Los objetos no apilables admiten una unidad y la clase `Posion` admite hasta 5 unidades por pila. La cantidad de pociones se maneja por separado de la cantidad de vida que recupera cada una.
+
+### *administradorDeObjetos.h*
+
+Se creó esta librería para llevar el registro de los objetos de las distintas habitaciones de la mansión. Para esto se utilizó una lista simplemente ligada cuyos nodos tienen la siguiente estructura.
+
+```cpp
+struct NodoObjeto{
+    Objetos* objeto;
+    short int habitacion;
+    short int x;
+    short int y;
+    bool EnElEsenario;
+    NodoObjeto* siguiente;
+};
+```
+
+#### `Clase AdministradorDeObjetos`
+
+Se cuenta con un puntero al inicio de la lista y un contador de los objetos registrados. Cada nodo guarda la dirección de un objeto, por lo que podemos utilizar la misma lista para las armas, armaduras, escudos, pociones, notas y llaves.
+
+#### `METODOS`
+
+- `registrarObjeto()` agrega un nodo al inicio de la lista y marca la casilla con el valor 5 en la matriz de colisiones. Se revisa que el puntero sea válido, que el objeto tenga unidades disponibles y que la posición permita colocar un objeto.
+- `buscarNodo()` localiza el nodo mediante la dirección de memoria del objeto. De esta forma podemos distinguir dos objetos con el mismo ID.
+- `objetoRegistrado()` y `posicionOcupada()` evitan registrar dos veces el mismo puntero o colocar dos objetos en la misma casilla de una habitación.
+- `buscarObjetoEnMapa()` recibe el número de habitación y las coordenadas del objeto que se quiere buscar.
+- `objetoEnEscenario()` permite consultar si el objeto sigue disponible para recoger.
+- `getCantidadDeObjetos()` devuelve la cantidad de nodos registrados, mientras que `cantidadObjetosEnHabitacion()` cuenta únicamente los objetos que siguen en el escenario de esa habitación.
+- `recogerObjetoDelMapa()` obtiene la habitación y las coordenadas del jugador y manda llamar a `RecogerObjeto()`. Si se recoge todo, se manda llamar a `retirarObjetoDelEscenario()` y la casilla vuelve a tener el valor 0. Si quedan unidades, la casilla conserva el valor 5.
+
+#### `Manejo de memoria dinámica`
+
+Al recoger un objeto se conserva su nodo en la lista, pues el inventario del jugador puede estar utilizando la misma dirección de memoria. Si elimináramos el objeto al recogerlo, el puntero del inventario quedaría apuntando a memoria liberada.
+
+Por este motivo el administrador se encarga de liberar la memoria de cada objeto y de su respectivo nodo al ejecutar el destructor. También se restringió la copia del administrador para evitar que dos listas intenten liberar las mismas direcciones de memoria.

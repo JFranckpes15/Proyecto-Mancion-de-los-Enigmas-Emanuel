@@ -119,19 +119,21 @@ class Jugador : public Personaje{
     }
 
     bool puedeDesplazarseEnElMapa(Mapa& mapa, short int dx, short int dy){
-        if(!casillaEsTransitable(mapa.getCelda(habitacionActual, coordenadas.first + dx, coordenadas.second + dy)))
+
+    if(!casillaEsTransitable(mapa.getCelda(habitacionActual, coordenadas.first + dx, coordenadas.second + dy)))
+        return false;
+
+    if(dx != 0 && dy != 0){
+
+        if(!casillaEsTransitable(mapa.getCelda(habitacionActual, coordenadas.first + dx, coordenadas.second)))
             return false;
 
-            if(dx != 0 && dy !=0){
-                if(!casillaEsTransitable(mapa.getCelda(habitacionActual, coordenadas.first + dx, coordenadas.second)))
-                return false;
-
-                if(!casillaEsTransitable(mapa.getCelda(habitacionActual, coordenadas.first, coordenadas.second + dy)))
-                return false;
-            }
-
-        return true;
+        if(!casillaEsTransitable(mapa.getCelda(habitacionActual, coordenadas.first, coordenadas.second + dy)))
+            return false;
     }
+
+    return true;
+}
 
     public:
     Jugador(const std::string& nombre, short int vida, const std::pair<short int, short int>& coordenadas) : Personaje :: Personaje(nombre, vida, coordenadas), espacioDeArmadura(nullptr), espacioDeArma(nullptr), espacioDeEscudo(nullptr), inventarioAbierto(false), objetoSeleccionado(0), tiempoacumulado(0.0f) {
@@ -254,7 +256,7 @@ class Jugador : public Personaje{
                 return true;
             }
 
-            return;
+            return false;
         }
         return false;
     }
@@ -395,10 +397,10 @@ class Jugador : public Personaje{
     if(!grafo.PuedePasar(habitacionActual, destino))
         return false;
 
-        habitacionActual = destino;
+                habitacionActual = destino;
         setCoordenadas({NuevaX, NuevaY});
 
-    return true;
+        return true;
     }
 };
 

@@ -10,7 +10,7 @@ class Objetos{
     short int CantidadObjetos;
 
     public:
-    Objetos(short int IdObjeto, const std::string& nombreObjeto, short int CantidadObjetos): IdObjeto(IdObjeto), nombreObjeto(nombreObjeto), CantidadObjetos(CantidadObjetos > 0 ? CantidadObjetos : 0){}
+    Objetos(short int IdObjeto, const std::string& nombreObjeto, short int CantidadObjetos): IdObjeto(IdObjeto), nombreObjeto(nombreObjeto), CantidadObjetos(CantidadObjetos > 0 ? 1 : 0){}
 
     inline void setIdObjetos(short int IdObjeto){this->IdObjeto = IdObjeto;}
     inline short int getIdObjetos() const {return IdObjeto;}
