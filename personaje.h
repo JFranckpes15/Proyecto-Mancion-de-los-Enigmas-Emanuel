@@ -9,6 +9,7 @@
 #include <algorithm> //nomspoermite usar min
 #include "objetos.h" //permite trabajar la clase objetos
 #include "mapa.h" // permite trabajar con las estructuras de mapas implementadas
+#include "grafos.h"
 
 class Personaje{
     private:
@@ -46,7 +47,7 @@ class Personaje{
     inline void setHabitacionActual(short int habitacionActual){this->habitacionActual = habitacionActual;}
     inline short int getHabitacionActual() const {return habitacionActual;}
 
-    virtual void cambiarPosicion(Mapa&) = 0;
+    virtual void cambiarPosicion(Mapa&, Grafo&) = 0;
 
     virtual short int atacar() = 0;
 
@@ -122,10 +123,10 @@ class Jugador : public Personaje{
             return false;
 
             if(dx != 0 && dy !=0){
-                if(casillaEsTransitable(mapa.getCelda(habitacionActual, coordenadas.first + dx, coordenadas.second)))
+                if(!casillaEsTransitable(mapa.getCelda(habitacionActual, coordenadas.first + dx, coordenadas.second)))
                 return false;
 
-                if(casillaEsTransitable(mapa.getCelda(habitacionActual, coordenadas.first, coordenadas.second + dy)))
+                if(!casillaEsTransitable(mapa.getCelda(habitacionActual, coordenadas.first, coordenadas.second + dy)))
                 return false;
             }
 
@@ -145,7 +146,7 @@ class Jugador : public Personaje{
 
     inline bool JugadorEstaVivo(){return getVida() > 0;}
 
-    void cambiarPosicion(Mapa& mapa) override{
+    void cambiarPosicion(Mapa& mapa, Grafo& grafo) override{
         tiempoacumulado += relojDeMovimiento.restart().asSeconds();
 
         if(inventarioAbierto){
@@ -165,13 +166,27 @@ class Jugador : public Personaje{
         if(sf::Keyboard::isKeyPressed(sf::Keyboard::Key::A) || sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Left))
             dx--;
         if(sf::Keyboard::isKeyPressed(sf::Keyboard::Key::S) || sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Down))
-            dx++;
-        if(sf::Keyboard::isKeyPressed(sf::Keyboard::Key::D) || sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Right))
             dy++;
+        if(sf::Keyboard::isKeyPressed(sf::Keyboard::Key::D) || sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Right))
+            dx++;
+
+        if(dx == 0 && dy == 0)
+            return;
+
+        short int nuevaDX = coordenadas.first + dx;
+        short int nuevaDY = coordenadas.second + dy;
+
+        if(mapa.getDestinoPuerta(habitacionActual, nuevaDX, nuevaDY) != -1){
+            if(dx != 0 && dy != 0)
+                return;
+
+            cambiarHabitacion(mapa, grafo, nuevaDX, nuevaDY);
+            return;
+        }
 
         if(puedeDesplazarseEnElMapa(mapa, dx, dy)){
-            coordenadas.first += dx;
-            coordenadas.second += dy;
+            coordenadas.first = nuevaDX;
+            coordenadas.second = nuevaDY;
         }
     }
 
@@ -220,18 +235,26 @@ class Jugador : public Personaje{
         return false;
     }
 
-    bool interatuarConPuertasCerradas(short int IdDeLaPuerta){
-        if(inventarioAbierto)
+    bool interactuarConPuertasCerradas(Grafo& grafo, short int destino){
+        if(inventarioAbierto || !sf::Keyboard::isKeyPressed(sf::Keyboard::Key::E) || !grafo.EstaBloqueada(habitacionActual, destino))
             return false;
 
-        short int i = 0;
-        while(i < TamannoDelInventario){
-            if(/*Condicion de la puerta &&*/ inventario[i] !=nullptr &&  inventario[i]->EsLlave()  && sf::Keyboard::isKeyPressed(sf::Keyboard::Key::E)){
+        for(short int i = 0; i < TamannoDelInventario; i++){
+            Objetos* llave = inventario[i];
+
+            if(llave == nullptr || !llave->EsLlave() || llave->getCantidadObjetos() <= 0)
+                continue;
+
+            grafo.DesbloquearConexion(habitacionActual, destino);
+
+            if(!grafo.EstaBloqueada(habitacionActual, destino)){
+                llave->setCantidadObjetos(0);
                 inventario[i] = nullptr;
                 reubicarInventario(i);
                 return true;
             }
-            i++;
+
+            return;
         }
         return false;
     }
@@ -340,6 +363,42 @@ class Jugador : public Personaje{
             i++;
         }
         return false;
+    }
+
+    /*GRAFOS*/
+    bool cambiarHabitacion(Mapa& mapa, Grafo& grafo, short int x, short int y){
+        short int destino = mapa.getDestinoPuerta(habitacionActual, x, y);
+
+        if(destino == -1)
+            return false;
+
+        if(grafo.EsSecreta(habitacionActual, destino) && !grafo.EstaDescubierta(habitacionActual, destino)){
+            if(!interactuarConPuertasSecretas(mapa.getCelda(habitacionActual, x, y)))
+                return false;
+
+            grafo.DescubrirConexion(habitacionActual, destino);
+        }
+
+        if(destino == 0){
+        // PENDIENTE: condición de victoria
+        return false;
+    }
+
+    short int NuevaX, NuevaY;
+
+    if(!mapa.getPosicionLlegada(destino, habitacionActual, NuevaX, NuevaY))
+        return false;
+
+    if(grafo.EstaBloqueada(habitacionActual, destino))
+        interactuarConPuertasCerradas(grafo, destino);
+
+    if(!grafo.PuedePasar(habitacionActual, destino))
+        return false;
+
+        habitacionActual = destino;
+        setCoordenadas({NuevaX, NuevaY});
+
+    return true;
     }
 };
 
