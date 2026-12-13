@@ -2,6 +2,7 @@
 #include <vector>
 #include <string>
 #include <fstream>
+#include <cstdlib>
 
 constexpr short int TAM_UNIDAD = 64;// el constexpr sirve para que el valor se conozca desde que se compila // la unidad nos dice el tamaño en pixeles de cada unidad del boceto del mapa
 constexpr short int TAM_CELDA = 32; //el tamaño de las celdas para la colision
@@ -150,6 +151,32 @@ class habitacionEnMapa {
         }
     }
     return -1; //No existe una puerta en esa posicion
+    }
+
+    inline bool getPosicionLlegada(short int origen, short int &x, short int &y){
+    for(int i = 0; i < puertas.size(); i++){
+        if(puertas[i].destino == origen){
+            int centroX = (puertas[i].xInicio + puertas[i].xFin)/2;
+            int centroY = (puertas[i].yInicio + puertas[i].yFin)/2;
+            int menorDistancia = 99999;
+            bool encontrado = false;
+            for(int fila = 0; fila < getFilasColision(); fila++){
+                for(int columna = 0; columna < getColumnasColision(); columna++){
+                    if(getCelda(columna, fila) == 0){
+                        int distancia = std :: abs(columna - centroX) + std :: abs(fila - centroY);
+                        if(distancia < menorDistancia){
+                            menorDistancia = distancia;
+                            x = columna;
+                            y = fila;
+                            encontrado = true;
+                        }
+                    }
+                }
+            }
+            return encontrado;
+        }
+    }
+    return false;
     }
 };
 
@@ -402,6 +429,13 @@ class Mapa{ //Maneja la representación de las habitaciones
             habitaciones[idHabitacion].setCelda(x, y, valor);
         }
     }
+
+    inline bool getPosicionLlegada(short int destino, short int origen, short int &x, short int &y){
+        if(destino <= 0 || destino >= 20){
+        return false;
+    }
+    return habitaciones[destino].getPosicionLlegada(origen, x, y);
+}
     short int getIdHabitacion(int posicion){ //sirve para consultador los Id's desde fuera de la clase Mapa porque pues están en priv
         return habitaciones[posicion].getId();
     }
