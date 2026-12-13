@@ -7,7 +7,6 @@
 #include <utility> //en esta nos permite trabajar con pares ordenados
 #include <SFML/Graphics.hpp> // libreria grafica
 #include "objetos.h" //permite trabajar la clase objetos
-#include "enemigos.h" // permite obtener las coordenadas del enemigo
 
 class Personaje{
     private:
@@ -39,12 +38,12 @@ class Personaje{
 
     virtual short int atacar() = 0;
 
-    ~Personaje() = default;
+    virtual ~Personaje() = default;
 };
 
 class Jugador : public Personaje{
     private:
-    Objetos** inventario;
+    Objetos* inventario[TamannoDelInventario];
     Objetos* espacioDeArmadura;
     Objetos* espacioDeArma;
     Objetos* espacioDeEscudo;
@@ -54,7 +53,6 @@ class Jugador : public Personaje{
 
     public:
     Jugador(const std::string& nombre, short int vida, const std::pair<short int, short int>& coordenadas) : Personaje :: Personaje(nombre, vida, coordenadas), espacioDeArma(nullptr), espacioDeArmadura(nullptr), espacioDeEscudo(nullptr), inventarioAbierto(false), objetoSeleccionado(0) {
-        inventario = new Objetos* [TamannoDelInventario];
         for(short int i = 0; i < TamannoDelInventario; i++){
             inventario[i] = nullptr;
         }
@@ -77,7 +75,10 @@ class Jugador : public Personaje{
 
     short int atacar() override {
         short int i=0;
-        if(sf::Mouse::isButtonPressed(sf::Mouse::Button::Left) || sf::Keyboard::isKeyPressed(sf::Keyboard::Key::X) && !(sf::Keyboard::isKeyPressed(sf::Keyboard::Key::C) || sf::Mouse::isButtonPressed(sf::Mouse::Button::Right))){
+        if((sf::Mouse::isButtonPressed(sf::Mouse::Button::Left) ||
+        sf::Keyboard::isKeyPressed(sf::Keyboard::Key::X)) &&
+        !(sf::Keyboard::isKeyPressed(sf::Keyboard::Key::C) ||
+        sf::Mouse::isButtonPressed(sf::Mouse::Button::Right))){
             if(espacioDeArma == nullptr){return 1;}
             return 1 + espacioDeArma->getDannoArma();
         }
@@ -85,15 +86,13 @@ class Jugador : public Personaje{
     }
 
     void recibirDanno(short int dannoRecibido){
-        short int i = 0;
-
-        while(i < TamannoDelInventario){
-            if(inventario[i]->getIdObjetos() == 0 && !inventario[i]->getEstaRoto() && (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::C) || sf::Mouse::isButtonPressed(sf::Mouse::Button::Right)) && !(sf::Mouse::isButtonPressed(sf::Mouse::Button::Left) || sf::Keyboard::isKeyPressed(sf::Keyboard::Key::X))){
-                inventario[i]->PerderDurabilidad(dannoRecibido);
-                dannoRecibido -= inventario[i]->calcularAbsorcionDeDanno(dannoRecibido);
-                break;
-            }
-            i++;
+        if(espacioDeEscudo != nullptr && (!espacioDeEscudo->getEstaRoto()) && (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::C) ||
+        sf::Mouse::isButtonPressed(sf::Mouse::Button::Right)) &&
+        !(sf::Mouse::isButtonPressed(sf::Mouse::Button::Left) ||
+        sf::Keyboard::isKeyPressed(sf::Keyboard::Key::X))){
+            short int absorcion = espacioDeEscudo->calcularAbsorcionDeDanno(dannoRecibido);
+            espacioDeEscudo->PerderDurabilidad(dannoRecibido);
+            dannoRecibido -= absorcion;
         }
 
         if(espacioDeArmadura != nullptr){
@@ -112,7 +111,7 @@ class Jugador : public Personaje{
     bool interatuarConPuertasCerradas(short int IdDeLaPuerta){
         short int i = 0;
         while(i < TamannoDelInventario){
-            if(/*Condicion de la puerta &&*/ inventario[i]->getIdObjetos() == IdDeLaPuerta && sf::Keyboard::isKeyPressed(sf::Keyboard::Key::E)){
+            if(/*Condicion de la puerta &&*/ inventario != nullptr && inventario[i] !=nullptr &&  inventario[i]->getIdObjetos() == IdDeLaPuerta && sf::Keyboard::isKeyPressed(sf::Keyboard::Key::E)){
                 inventario[i] = nullptr;
                 reubicarInventario(i);
                 return true;
@@ -169,6 +168,8 @@ class Jugador : public Personaje{
     }
 
     void cambiarPosicionDelInventario(short int A, short int B){
+        if((A >= TamannoDelInventario || A < 0) || (B >= TamannoDelInventario || B < 0))
+            return;
         Objetos* auxiliar = nullptr;
         auxiliar = inventario[A];
         inventario[A] = inventario[B];
@@ -176,7 +177,7 @@ class Jugador : public Personaje{
     }
 
     void reubicarInventario(short int indice){
-        if (indice >= TamannoDelInventario || indice < 0)
+        if (indice >= TamannoDelInventario - 1 || indice < 0)
             return;
         for(short int i = indice; i < TamannoDelInventario - 1; i++)
             cambiarPosicionDelInventario(i, i+1);
@@ -195,8 +196,8 @@ class Jugador : public Personaje{
                     reubicarInventario(i);
                     return true;
                 }
-                i++;
             }
+            i++;
         }
         return false;
     }
