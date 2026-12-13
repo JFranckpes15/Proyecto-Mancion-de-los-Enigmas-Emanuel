@@ -39,6 +39,9 @@ EstaDescubierta(): Consulta si una conexion ya fue descubierta.
 PuedePasar(): Determina si el jugador puede pasar de una habitacion a otra.
 DesbloquearConexion(): Desbloquea una conexion en ambos sentidos.
 DescubrirConexion(): Registra el descubrimiento de un pasadizo secreto en ambos sentidos.
+BFS(): Encuentra la ruta mas corta entre dos habitaciones accesibles. 
+DFS(): Obtiene las habitaciones accesibles desde una habitacion de origen. 
+DFSRecursivo(): Metodo auxiliar privado que realiza el recorrido en profundidad mediante recursividad. 
 
 #### Justificacion de la estructura de datos
 
@@ -57,6 +60,31 @@ Se utilizo una lista de adyacencia debido a que la mansion cuenta con pocas cone
 - **push_back():** Agrega un elemento al final de un vector.
 - **size():** Retorna la cantidad de elementos almacenados en un vector.
 - **queue:** Contenedor de tipo cola que funciona mediante el principio FIFO (First In, First Out).
+
+#### Algoritmos implementados
+
+**BFS (Busqueda en anchura)**
+
+Se utiliza para encontrar la ruta mas corta entre dos habitaciones de la mansion, considerando la cantidad de conexiones que se deben recorrer.
+Para su implementacion se utiliza una cola, un arreglo de vertices visitados y un arreglo de predecesores que permite reconstruir la ruta encontrada.
+El algoritmo considera unicamente las conexiones accesibles mediante el metodo PuedePasar(), evitando atravesar puertas bloqueadas o pasadizos secretos que aun no han sido descubiertos.
+
+**DFS (Busqueda en profundidad)**
+
+Se utiliza para conocer todas las habitaciones accesibles desde una habitacion de origen.
+Su implementacion se realiza mediante recursividad, utilizando un arreglo de vertices visitados y un vector que almacena el orden del recorrido.
+Se utiliza un metodo auxiliar privado llamado DFSRecursivo(), el cual es llamado desde el metodo publico DFS().
+Al igual que BFS, considera unicamente las conexiones accesibles para el jugador.
+
+#### Estructuras de datos utilizadas
+
+Grafo: Representacion de las habitaciones y sus conexiones.
+    El grafo se implemento mediante una lista de adyacencia,
+    utilizando un arreglo de 20 vectores de tipo Conexion,
+    donde cada vector almacena las conexiones correspondientes
+    a una habitacion de la mansion.
+Cola: Almacenamiento de las habitaciones pendientes de visitar en BFS. 
+Otras Estructuras massencilla vistas antes
 
 ### *mapa.h*
 
