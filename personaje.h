@@ -73,6 +73,8 @@ class Jugador : public Personaje{
     sf::Clock relojDeMovimiento;
     float tiempoEntreMovimientos = 0.15f;
     float tiempoacumulado;
+    /*CONDICION DE VICTORIA*/
+    bool victoria;
 
     //METODOS PRIVADOS
     /*INVENTARIO*/
@@ -140,15 +142,21 @@ class Jugador : public Personaje{
         for(short int i = 0; i < TamannoDelInventario; i++){
             inventario[i] = nullptr;
         }
+        victoria = false;
     }
 
     inline const Objetos* getArmaEquipada() const {return espacioDeArma;}
     inline const Objetos* getArmaduraEquipada() const {return espacioDeArmadura;}
     inline const Objetos* getEscudoEquipado() const {return espacioDeEscudo;}
 
+    inline bool getVictoria() const {return victoria;}
+
     inline bool JugadorEstaVivo(){return getVida() > 0;}
 
     void cambiarPosicion(Mapa& mapa, Grafo& grafo) override{
+        if(victoria || !JugadorEstaVivo())
+            return;
+
         tiempoacumulado += relojDeMovimiento.restart().asSeconds();
 
         if(inventarioAbierto){
@@ -382,9 +390,17 @@ class Jugador : public Personaje{
         }
 
         if(destino == 0){
-        // PENDIENTE: condición de victoria
+
+    if(victoria || !JugadorEstaVivo() || inventarioAbierto)
         return false;
-    }
+
+    if(grafo.EstaBloqueada(habitacionActual, destino))
+        interactuarConPuertasCerradas(grafo, destino);
+
+    victoria = grafo.PuedePasar(habitacionActual, destino);
+
+    return victoria;
+}
 
     short int NuevaX, NuevaY;
 
