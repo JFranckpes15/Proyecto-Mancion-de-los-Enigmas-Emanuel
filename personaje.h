@@ -51,8 +51,23 @@ class Jugador : public Personaje{
     short int objetoSeleccionado;
     std::string mensajeInventario;
 
+    //METODOS PRIVADOS
+    bool tieneObjeto(const Objetos& objeto) const {
+    if(espacioDeArma == &objeto ||
+        espacioDeArmadura == &objeto ||
+        espacioDeEscudo == &objeto)
+        return true;
+
+    for(short int i = 0; i < TamannoDelInventario; i++){
+        if(inventario[i] == &objeto)
+            return true;
+    }
+
+    return false;
+}
+
     public:
-    Jugador(const std::string& nombre, short int vida, const std::pair<short int, short int>& coordenadas) : Personaje :: Personaje(nombre, vida, coordenadas), espacioDeArma(nullptr), espacioDeArmadura(nullptr), espacioDeEscudo(nullptr), inventarioAbierto(false), objetoSeleccionado(0) {
+    Jugador(const std::string& nombre, short int vida, const std::pair<short int, short int>& coordenadas) : Personaje :: Personaje(nombre, vida, coordenadas), espacioDeArmadura(nullptr), espacioDeArma(nullptr), espacioDeEscudo(nullptr), inventarioAbierto(false), objetoSeleccionado(0) {
         for(short int i = 0; i < TamannoDelInventario; i++){
             inventario[i] = nullptr;
         }
@@ -74,7 +89,6 @@ class Jugador : public Personaje{
     }
 
     short int atacar() override {
-        short int i=0;
         if((sf::Mouse::isButtonPressed(sf::Mouse::Button::Left) ||
         sf::Keyboard::isKeyPressed(sf::Keyboard::Key::X)) &&
         !(sf::Keyboard::isKeyPressed(sf::Keyboard::Key::C) ||
@@ -111,7 +125,7 @@ class Jugador : public Personaje{
     bool interatuarConPuertasCerradas(short int IdDeLaPuerta){
         short int i = 0;
         while(i < TamannoDelInventario){
-            if(/*Condicion de la puerta &&*/ inventario != nullptr && inventario[i] !=nullptr &&  inventario[i]->getIdObjetos() == IdDeLaPuerta && sf::Keyboard::isKeyPressed(sf::Keyboard::Key::E)){
+            if(/*Condicion de la puerta &&*/ inventario[i] !=nullptr &&  inventario[i]->getIdObjetos() == IdDeLaPuerta && sf::Keyboard::isKeyPressed(sf::Keyboard::Key::E)){
                 inventario[i] = nullptr;
                 reubicarInventario(i);
                 return true;
@@ -138,7 +152,7 @@ class Jugador : public Personaje{
     }
 
     bool RecogerObjeto(Objetos& ObjetoARecoger){
-        if(!sf::Keyboard::isKeyPressed(sf::Keyboard::Key::E)){
+        if(!sf::Keyboard::isKeyPressed(sf::Keyboard::Key::E) || tieneObjeto(ObjetoARecoger)){
             return false;
         }
 
@@ -163,8 +177,7 @@ class Jugador : public Personaje{
                 return true;
             }
         }
-        if(i == TamannoDelInventario)
-            return false;
+        return false;
     }
 
     void cambiarPosicionDelInventario(short int A, short int B){
@@ -189,13 +202,11 @@ class Jugador : public Personaje{
 
         short int i = 0;
         while(i < TamannoDelInventario){
-            if(inventario[i] != nullptr){
-                if(inventario[i]->getIdObjetos() == 0 /*ID DE POSION*/){
-                    SumarVidaPersonaje(inventario[i]->getCantidadDeCuracion());
-                    inventario[i] = nullptr;
-                    reubicarInventario(i);
-                    return true;
-                }
+            if(inventario[i] != nullptr && inventario[i]->esPocion()){
+                SumarVidaPersonaje(inventario[i]->getCantidadDeCuracion());
+                inventario[i] = nullptr;
+                reubicarInventario(i);
+                return true;
             }
             i++;
         }

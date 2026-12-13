@@ -10,7 +10,7 @@ class Objetos{
     short int CantidadObjetos;
 
     public:
-    Objetos(short int IdObjeto, const std::string& nombreObjeto, short int CantidadObjetos): IdObjeto(IdObjeto), nombreObjeto(nombreObjeto), CantidadObjetos(CantidadObjetos){}
+    Objetos(short int IdObjeto, const std::string& nombreObjeto, short int CantidadObjetos): IdObjeto(IdObjeto), nombreObjeto(nombreObjeto), CantidadObjetos(CantidadObjetos > 0 ? CantidadObjetos : 0){}
 
     inline void setIdObjetos(short int IdObjeto){this->IdObjeto = IdObjeto;}
     inline short int getIdObjetos() const {return IdObjeto;}
@@ -18,7 +18,7 @@ class Objetos{
     inline void setNombreObjeto(const std::string& nombreObjeto){this->nombreObjeto = nombreObjeto;}
     inline const std :: string& getNombreObjeto() const {return nombreObjeto;}
 
-    inline void setCantidadObjetos(short int CantidadObjetos){this->CantidadObjetos = CantidadObjetos;}
+    inline void setCantidadObjetos(short int CantidadObjetos){this->CantidadObjetos = (CantidadObjetos > 0 ? CantidadObjetos : 0);}
     inline short int getCantidadObjetos() const {return CantidadObjetos;}
 
     /*METODOS VIRTUALES DE FUNCIONES DERIVADAS*/
@@ -44,6 +44,7 @@ class Objetos{
     //POSION
     virtual void setCantidadDeCuracion(short int){return;}
     virtual short int getCantidadDeCuracion() const {return 0;}
+    virtual bool esPocion() const {return false;}
 
     //NOTAS
     virtual const std::string& getTextoDeNota() const {
@@ -61,9 +62,9 @@ class armas : public Objetos{
     short int danno;
 
     public:
-    armas(short int IdObjeto, const std::string& nombreObjeto, short int CantidadObjetos, short int danno) : Objetos :: Objetos(IdObjeto, nombreObjeto, CantidadObjetos), danno(danno) {}
+    armas(short int IdObjeto, const std::string& nombreObjeto, short int CantidadObjetos, short int danno) : Objetos :: Objetos(IdObjeto, nombreObjeto, CantidadObjetos), danno(danno > 0 ? danno : 0) {}
 
-    inline void setDannoArma(short int danno) override {this->danno = danno;}
+    inline void setDannoArma(short int danno) override {this->danno = (danno > 0 ? danno : 0);}
     inline short int getDannoArma() const override {return danno;}
     inline bool getEsEspada() const override {return true;}
 };
@@ -82,7 +83,11 @@ class armadura : public Objetos{
 
     inline bool getEsArmadura() const override {return true;}
 
-    inline short int calcularAbsorcionDeDanno(short int dannoRecibido) const override {return static_cast<short int>(AbsorcionDeDanno * dannoRecibido + 0.50);}
+    inline short int calcularAbsorcionDeDanno(short int dannoRecibido) const override {
+        if(dannoRecibido <= 0)
+            return 0;
+        return static_cast<short int>(AbsorcionDeDanno * dannoRecibido + 0.50f);
+    }
 };
 
 class escudo : public armadura{
@@ -107,9 +112,9 @@ class escudo : public armadura{
     inline bool getEsEscudo() const override {return true;}
 
     inline short int calcularAbsorcionDeDanno(short int dannoRecibido) const override {
-        if(getEstaRoto())
+        if(getEstaRoto() || dannoRecibido <= 0)
             return 0;
-        return static_cast<short int>(getAbsorcionDeDanno() * dannoRecibido + 0.50);
+        return armadura::calcularAbsorcionDeDanno(dannoRecibido);
     }
 
     inline void PerderDurabilidad(short int dannoRecibido) override {
@@ -128,6 +133,8 @@ class Posion : public Objetos{
 
     void setCantidadDeCuracion(short int cantidadDeCuracion) override {this->cantidadDeCuracion = cantidadDeCuracion;}
     short int getCantidadDeCuracion() const override {return cantidadDeCuracion;}
+
+    bool esPocion() const override {return true;}
 };
 
 class Nota : public Objetos{
