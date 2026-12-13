@@ -48,6 +48,17 @@ class Conexion{
 class Grafo{
     private:
         std :: vector<Conexion> adyacencia[20]; //Arreglo que representa las 20 habitaciones
+        //Metodo auxiliar para recorrer las habitaciones mediante recursividad
+        void DFSRecursivo(int actual, bool visitados[], std :: vector<int> &recorrido){
+            visitados[actual] = true;
+            recorrido.push_back(actual);
+            for(int i = 0; i < adyacencia[actual].size(); i++){
+                int vecino = adyacencia[actual][i].getDestino(); //Obtiene el ID de la habitacion vecina
+                if(!visitados[vecino] && PuedePasar(actual, vecino)){ //Verifica que la habitacion no haya sido visitada y sea accesible
+                    DFSRecursivo(vecino, visitados, recorrido); //Continua el recorrido mediante una llamada recursiva
+                }
+            }
+        }
 
     public:
         void ConectarHabitaciones(short int origen, short int destino, bool bloqueada, bool secreta, bool descubierta){
@@ -244,4 +255,75 @@ class Grafo{
             }
         }
         /*Fin de los metodos de modificacion de las conexiones*/
+
+        /*Algoritmos de busqueda y recorrido del grafo*/
+
+        //Algoritmo BFS para encontrar la ruta mas corta entre dos habitaciones
+        std :: vector<int> BFS(int origen, int destino){
+            std :: vector<int> ruta; //Vector que almacenara la ruta encontrada
+            if(origen < 0 || origen >= 20 || destino < 0 || destino >= 20){  
+                return ruta;
+            }
+
+            std :: queue<int> cola;  //Cola que almacena las habitaciones pendientes de visitar
+            bool visitados[20]; 
+            int predecesores[20];
+
+            for(int i = 0; i < 20; i++){ //Inicializacion de los arreglos
+                visitados[i] = false;
+                predecesores[i] = -1;
+            }
+
+            visitados[origen] = true; 
+            cola.push(origen);
+
+            while(!cola.empty()){ //Mientras existan habitaciones pendientes de visitar
+                int actual = cola.front(); 
+                cola.pop(); 
+                if(actual == destino){  
+                    break;
+                }
+                for(int i = 0; i < adyacencia[actual].size(); i++){ //Recorre las conexiones de la habitacion actual
+                    int vecino = adyacencia[actual][i].getDestino(); //Obtiene el ID de la habitacion vecina
+                    if(!visitados[vecino] && PuedePasar(actual, vecino)){ 
+                        visitados[vecino] = true; 
+                        predecesores[vecino] = actual;
+                        cola.push(vecino);
+                    }
+                }
+            }
+
+            if(!visitados[destino]){ //verifica si se encontro el destino
+                return ruta;
+            }
+            
+            int actual = destino; //Reconstruye la ruta desde el destino hasta el origen
+            while(actual != -1){
+                ruta.push_back(actual);
+                actual = predecesores[actual];
+            }
+
+            for(int i = 0; i < ruta.size() / 2; i++){ //Invierte la ruta para ordenarla desde el origen hasta el destino
+                int aux = ruta[i];
+                ruta[i] = ruta[ruta.size() - 1 - i];
+                ruta[ruta.size() - 1 - i] = aux;
+            }
+
+            return ruta;
+        }
+
+                
+        std :: vector<int> DFS(int origen){ //Algoritmo DFS para conocer las habitaciones accesibles desde un origen
+            std :: vector<int> recorrido; //Vector que almacenara las habitaciones recorridas
+            if(origen < 0 || origen >= 20){
+                return recorrido;
+            }
+            bool visitados[20];
+            for(int i = 0; i < 20; i++){
+                visitados[i] = false;
+            }
+            DFSRecursivo(origen, visitados, recorrido); //Inicia el recorrido en profundidad desde la habitacion de origen
+            return recorrido;
+        }
+        
 };
