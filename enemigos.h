@@ -1,3 +1,6 @@
+
+#ifndef ENEMIGOS_H
+#define ENEMIGOS_H
 #pragma once
 #include <iostream>
 #include <string>
@@ -190,3 +193,4 @@ class SombraSuprema : public Enemigos{
             cargarImagen("C:/accesorios/Imagenes Enemigos/SombraSuprema.png");
         }
 };
+#endif // ENEMIGOS_H
