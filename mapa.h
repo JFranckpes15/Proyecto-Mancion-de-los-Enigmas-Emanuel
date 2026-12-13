@@ -145,12 +145,17 @@ class habitacionEnMapa {
     }
 
     inline short int getDestinoPuerta(short int x, short int y){
-    for(int i = 0; i < puertas.size(); i++){
-        if(x >= puertas[i].xInicio && x <= puertas[i].xFin && y >= puertas[i].yInicio && y <= puertas[i].yFin){
-            return puertas[i].destino;
+        short int valor = getCelda(x, y);
+        //Verificar que la celda realmente sea una puerta
+        if(valor != 2 && valor != 3 && valor != 4){
+            return -1;
         }
-    }
-    return -1; //No existe una puerta en esa posicion
+        for(int i = 0; i < puertas.size(); i++){
+            if(x >= puertas[i].xInicio && x <= puertas[i].xFin && y >= puertas[i].yInicio && y <= puertas[i].yFin){
+                return puertas[i].destino;
+            }
+        }
+        return -1;
     }
 
     inline bool getPosicionLlegada(short int origen, short int &x, short int &y){
@@ -433,9 +438,10 @@ class Mapa{ //Maneja la representación de las habitaciones
     inline bool getPosicionLlegada(short int destino, short int origen, short int &x, short int &y){
         if(destino <= 0 || destino >= 20){
         return false;
-    }
+        }
     return habitaciones[destino].getPosicionLlegada(origen, x, y);
-}
+    }
+
     short int getIdHabitacion(int posicion){ //sirve para consultador los Id's desde fuera de la clase Mapa porque pues están en priv
         return habitaciones[posicion].getId();
     }
