@@ -442,6 +442,21 @@ class Mapa{ //Maneja la representación de las habitaciones
     return habitaciones[destino].getPosicionLlegada(origen, x, y);
     }
 
+    //Habitacion donde comienza el juego
+    inline short int getHabitacionInicial(){
+        return 16;
+    }
+
+    //Coordenada inicial en X
+    inline short int getPosicionInicialX(){
+        return 10;
+    }
+
+    //Coordenada inicial en Y
+    inline short int getPosicionInicialY(){
+        return 10;
+    }
+    
     short int getIdHabitacion(int posicion){ //sirve para consultador los Id's desde fuera de la clase Mapa porque pues están en priv
         return habitaciones[posicion].getId();
     }
