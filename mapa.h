@@ -6,6 +6,13 @@
 constexpr short int TAM_UNIDAD = 64;// el constexpr sirve para que el valor se conozca desde que se compila // la unidad nos dice el tamaño en pixeles de cada unidad del boceto del mapa
 constexpr short int TAM_CELDA = 32; //el tamaño de las celdas para la colision
 constexpr short int SUBDIVISION = TAM_UNIDAD / TAM_CELDA;
+struct PuertaMapa{
+    short int destino;
+    short int xInicio;
+    short int yInicio;
+    short int xFin;
+    short int yFin;
+};
 
 class habitacionEnMapa {
     private:
@@ -15,7 +22,7 @@ class habitacionEnMapa {
         short int alto; //Espacio vertical de la habitacion
         std :: string rutaImagen; //sirve para guardar la ruta de la imagen
         std :: vector<std :: vector<short int>> matrizColision; //cada habitacion tendrá su matriz de colision
-
+        std :: vector<PuertaMapa> puertas;
     public:
         habitacionEnMapa(){ //Constructor por defecto
             id = 0;                 
@@ -120,13 +127,36 @@ class habitacionEnMapa {
         archivo.close();
         return true;
     }
+
+    inline void agregarPuerta(
+        short int destino,
+        short int xInicio,
+        short int yInicio,
+        short int xFin,
+        short int yFin){
+        PuertaMapa puerta;
+        puerta.destino = destino;
+        puerta.xInicio = xInicio;
+        puerta.yInicio = yInicio;
+        puerta.xFin = xFin;
+        puerta.yFin = yFin;
+        puertas.push_back(puerta);
+    }
+
+    inline short int getDestinoPuerta(short int x, short int y){
+    for(int i = 0; i < puertas.size(); i++){
+        if(x >= puertas[i].xInicio && x <= puertas[i].xFin && y >= puertas[i].yInicio && y <= puertas[i].yFin){
+            return puertas[i].destino;
+        }
+    }
+    return -1; //No existe una puerta en esa posicion
+    }
 };
 
 
 
 class Mapa{ //Maneja la representación de las habitaciones
     private:
-
         habitacionEnMapa habitaciones[20]; //Habitaciones del mapa manejadas en un vector de habitaciones
     public: 
         Mapa(){
@@ -265,21 +295,126 @@ class Mapa{ //Maneja la representación de las habitaciones
                     }
                 }
             }
+
+            //Sala
+            habitaciones[1].agregarPuerta(8, 5, 25, 7, 33);
+            habitaciones[1].agregarPuerta(2, 31, 8, 35, 16);
+            habitaciones[1].agregarPuerta(9, 45, 49, 50, 49);
+            habitaciones[1].agregarPuerta(0, 53, 50, 66, 53);
+            habitaciones[1].agregarPuerta(3, 57, 8, 62, 16);
+            habitaciones[1].agregarPuerta(11, 69, 49, 74, 49);
+            habitaciones[1].agregarPuerta(5, 92, 8, 96, 16);
+            habitaciones[1].agregarPuerta(12, 112, 25, 114, 33);
+
+            //Cocina
+            habitaciones[2].agregarPuerta(1, 11, 13, 12, 15);
+            habitaciones[2].agregarPuerta(4, 23, 3, 24, 5);
+
+            //Comedor
+            habitaciones[3].agregarPuerta(1, 12, 15, 15, 15);
+
+            //Jardin
+            habitaciones[4].agregarPuerta(2, 37, 11, 40, 15);
+
+            //Billar
+            habitaciones[5].agregarPuerta(1, 11, 15, 14, 15);
+            habitaciones[5].agregarPuerta(6, 25, 3, 27, 5);
+
+            //Banio del billar
+            habitaciones[6].agregarPuerta(5, 3, 15, 5, 15);
+            habitaciones[6].agregarPuerta(7, 7, 3, 8, 5);
+
+            //Habitacion secreta 1
+            habitaciones[7].agregarPuerta(6, 5, 7, 6, 9);
+
+            //Sotano
+            habitaciones[8].agregarPuerta(1, 9, 3, 10, 5);
+
+            //Garaje
+            habitaciones[9].agregarPuerta(1, 16, 23, 19, 23);
+            habitaciones[9].agregarPuerta(10, 23, 3, 24, 6);
+
+            //Almacen
+            habitaciones[10].agregarPuerta(9, 11, 17, 12, 17);
+
+            //Banio duplex
+            habitaciones[11].agregarPuerta(1, 22, 8, 22, 12);
+
+            //Escaleras
+            habitaciones[12].agregarPuerta(1, 8, 25, 11, 25);
+            habitaciones[12].agregarPuerta(13, 9, 2, 10, 4);
+
+            //Pasillo superior
+            habitaciones[13].agregarPuerta(19, 1, 4, 1, 5);
+            habitaciones[13].agregarPuerta(14, 9, 2, 10, 3);
+            habitaciones[13].agregarPuerta(17, 19, 7, 22, 7);
+            habitaciones[13].agregarPuerta(15, 29, 2, 30, 3);
+            habitaciones[13].agregarPuerta(16, 48, 2, 49, 3);
+            habitaciones[13].agregarPuerta(12, 67, 2, 69, 3);
+            habitaciones[13].agregarPuerta(18, 87, 2, 88, 3);
+
+            //H1
+            habitaciones[14].agregarPuerta(13, 10, 3, 11, 5);
+
+            //H2
+            habitaciones[15].agregarPuerta(13, 10, 3, 11, 5);
+
+            //H3
+            habitaciones[16].agregarPuerta(13, 10, 3, 11, 5);
+
+            //Cine
+            habitaciones[17].agregarPuerta(13, 45, 4, 47, 8);
+
+            //Biblioteca
+            habitaciones[18].agregarPuerta(13, 20, 2, 21, 4);
+
+            //Habitacion secreta 2
+            habitaciones[19].agregarPuerta(13, 8, 7, 9, 9);
         }
 
-        short int getIdHabitacion(int posicion){ //sirve para consultador los Id's desde fuera de la clase Mapa porque pues están en priv
-            return habitaciones[posicion].getId();
+    //Consultar el destino de una puerta
+    inline short int getDestinoPuerta(short int idHabitacion, short int x, short int y){
+        if(idHabitacion < 0 || idHabitacion >= 20){
+            return -1;
         }
+        return habitaciones[idHabitacion].getDestinoPuerta(x, y);
+    }
 
-        std :: string getRutaImagenHabitacion(int posicion){// lo mismo pero con las imagenes y sus rutas
-            return habitaciones[posicion].getRutaImagen();
+    //Consultar el valor de una celda
+    inline short int getCelda(short int idHabitacion, short int x, short int y){
+        if(idHabitacion < 0 || idHabitacion >= 20){
+            return 1;
         }
+        return habitaciones[idHabitacion].getCelda(x, y);
+    }
 
-        inline short int getAnchoHabitacion(int posicion){
-            return habitaciones[posicion].getAncho();
+    //Consultar si el personaje puede caminar
+    inline bool puedeCaminar(short int idHabitacion, short int x, short int y){
+        if(idHabitacion < 0 || idHabitacion >= 20){
+            return false;
         }
+        return habitaciones[idHabitacion].puedeCaminar(x, y);
+    }
 
-        inline short int getAltoHabitacion(int posicion){
-            return habitaciones[posicion].getAlto();
+    //Modificar el valor de una celda
+    inline void setCelda(short int idHabitacion, short int x, short int y, short int valor){
+        if(idHabitacion >= 0 && idHabitacion < 20){
+            habitaciones[idHabitacion].setCelda(x, y, valor);
         }
-    };
+    }
+    short int getIdHabitacion(int posicion){ //sirve para consultador los Id's desde fuera de la clase Mapa porque pues están en priv
+        return habitaciones[posicion].getId();
+    }
+
+    std :: string getRutaImagenHabitacion(int posicion){// lo mismo pero con las imagenes y sus rutas
+        return habitaciones[posicion].getRutaImagen();
+    }
+
+    inline short int getAnchoHabitacion(int posicion){
+        return habitaciones[posicion].getAncho();
+    }
+
+    inline short int getAltoHabitacion(int posicion){
+        return habitaciones[posicion].getAlto();
+    }
+};
