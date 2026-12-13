@@ -297,9 +297,7 @@ public:
 
     void recibirDanno(short int dannoRecibido)
     {
-        if (!inventarioAbierto && espacioDeEscudo != nullptr && (!espacioDeEscudo->getEstaRoto()) && (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::C) || sf::Mouse::isButtonPressed(sf::Mouse::Button::Right)) &&
-            !(sf::Mouse::isButtonPressed(sf::Mouse::Button::Left) ||
-              sf::Keyboard::isKeyPressed(sf::Keyboard::Key::X)))
+        if (!inventarioAbierto && espacioDeEscudo != nullptr && (!espacioDeEscudo->getEstaRoto()) && (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::C) || sf::Mouse::isButtonPressed(sf::Mouse::Button::Right)) && !(sf::Mouse::isButtonPressed(sf::Mouse::Button::Left) || sf::Keyboard::isKeyPressed(sf::Keyboard::Key::X)))
         {
             short int absorcion = espacioDeEscudo->calcularAbsorcionDeDanno(dannoRecibido);
             espacioDeEscudo->PerderDurabilidad(dannoRecibido);
@@ -325,32 +323,57 @@ public:
         return false;
     }
 
-    bool interactuarConPuertasCerradas(Grafo &grafo, short int destino)
-    {
-        if (inventarioAbierto || !sf::Keyboard::isKeyPressed(sf::Keyboard::Key::E) || !grafo.EstaBloqueada(habitacionActual, destino))
-            return false;
+    bool interactuarConPuertasCerradas(Grafo& grafo, short int destino){
 
-        for (short int i = 0; i < TamannoDelInventario; i++)
-        {
-            Objetos *llave = inventario[i];
-
-            if (llave == nullptr || !llave->EsLlave() || llave->getCantidadObjetos() <= 0)
-                continue;
-
-            grafo.DesbloquearConexion(habitacionActual, destino);
-
-            if (!grafo.EstaBloqueada(habitacionActual, destino))
-            {
-                llave->setCantidadObjetos(0);
-                inventario[i] = nullptr;
-                reubicarInventario(i);
-                return true;
-            }
-
-            return false;
-        }
+    if(inventarioAbierto || !JugadorEstaVivo() || !sf::Keyboard::isKeyPressed(sf::Keyboard::Key::E))
         return false;
+
+    if(!grafo.EstaBloqueada(habitacionActual, destino))
+        return false;
+
+    short int menor = std::min(habitacionActual, destino);
+    short int mayor = std::max(habitacionActual, destino);
+    short int idLlave;
+
+    if(menor == 0 && mayor == 1)
+        idLlave = 101; // Salida principal
+
+    else if(menor == 1 && mayor == 5)
+        idLlave = 102; // Billar
+
+    else if(menor == 1 && mayor == 8)
+        idLlave = 103; // Sotano
+
+    else if(menor == 13 && mayor == 18)
+        idLlave = 104; // Biblioteca
+
+    else
+        return false;
+
+    for(short int i = 0; i < TamannoDelInventario; i++){
+
+        Objetos* llave = inventario[i];
+
+        if(llave == nullptr || !llave->EsLlave() || llave->getCantidadObjetos() <= 0)
+            continue;
+
+        if(llave->getIdObjetos() != idLlave)
+            continue;
+
+        grafo.DesbloquearConexion(habitacionActual, destino);
+
+        if(grafo.EstaBloqueada(habitacionActual, destino))
+            return false;
+
+        llave->setCantidadObjetos(0);
+        inventario[i] = nullptr;
+        reubicarInventario(i);
+
+        return true;
     }
+
+    return false;
+}
 
     void abrirElInventario()
     {
