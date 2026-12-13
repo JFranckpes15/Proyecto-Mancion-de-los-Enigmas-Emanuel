@@ -42,6 +42,9 @@ class Objetos{
     virtual inline bool getEsEscudo() const {return false;}
 
     //POSION
+    virtual inline bool EsPocion() const {return false;}
+    virtual inline bool EsApilable() const {return false;}
+    virtual inline short int CantidadMaxima() const {return 1;}
     virtual void setCantidadDeCuracion(short int){return;}
     virtual short int getCantidadDeCuracion() const {return 0;}
     virtual bool esPocion() const {return false;}
@@ -130,6 +133,10 @@ class Posion : public Objetos{
 
     public:
     Posion(short int IdObjeto, const std::string& nombreObjeto, short int CantidadObjetos, short int CantidadDECuracion) : Objetos :: Objetos(IdObjeto, nombreObjeto, CantidadObjetos), cantidadDeCuracion(CantidadDECuracion <= 0 ? 0 : CantidadDECuracion){}
+
+    inline bool EsPocion() const override {return true;}
+    inline bool EsApilable() const override {return true;}
+    inline short int CantidadMaxima() const override {return 5;}
 
     void setCantidadDeCuracion(short int cantidadDeCuracion) override {this->cantidadDeCuracion = (cantidadDeCuracion <= 0 ? 0 : cantidadDeCuracion);}
     short int getCantidadDeCuracion() const override {return cantidadDeCuracion;}

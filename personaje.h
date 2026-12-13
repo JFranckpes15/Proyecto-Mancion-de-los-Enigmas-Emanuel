@@ -6,6 +6,7 @@
 #include <string>
 #include <utility> //en esta nos permite trabajar con pares ordenados
 #include <SFML/Graphics.hpp> // libreria grafica
+#include <algorithm> //nomspoermite usar min
 #include "objetos.h" //permite trabajar la clase objetos
 
 class Personaje{
@@ -81,6 +82,18 @@ class Jugador : public Personaje{
     }
     }
 
+    short int buscarPilaDisponible(const Objetos& objeto) const{
+        if(!objeto.EsApilable())
+            return -1;
+
+        for(int i = 0; i < TamannoDelInventario; i++){
+            if(inventario[i] != nullptr && inventario[i]-> EsApilable() && inventario[i]->EsPocion() && inventario[i]->getCantidadDeCuracion() < inventario[i]->CantidadMaxima())
+            return i;
+
+        return -1;
+        }
+    }
+
     /*MOVIMIENTO*/
     bool casillaEsTransitable(short int casilla){
         switch(casilla){
@@ -115,6 +128,12 @@ class Jugador : public Personaje{
         if(tiempoacumulado < tiempoEntreMovimientos)
             return;
 
+        if(inventarioAbierto){
+            relojDeMovimiento.restart();
+            tiempoacumulado = 0.0;
+            return;
+        }
+
         if(sf::Keyboard::isKeyPressed(sf::Keyboard::Key::W) || sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Up))
             coordenadas.second--;
         if(sf::Keyboard::isKeyPressed(sf::Keyboard::Key::A) || sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Left))
@@ -126,6 +145,9 @@ class Jugador : public Personaje{
     }
 
     short int atacar() override {
+        if(inventarioAbierto)
+            return 0;
+
         if((sf::Mouse::isButtonPressed(sf::Mouse::Button::Left) ||
         sf::Keyboard::isKeyPressed(sf::Keyboard::Key::X)) &&
         !(sf::Keyboard::isKeyPressed(sf::Keyboard::Key::C) ||
@@ -142,7 +164,7 @@ class Jugador : public Personaje{
     }
 
     void recibirDanno(short int dannoRecibido){
-        if(espacioDeEscudo != nullptr && (!espacioDeEscudo->getEstaRoto()) && (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::C) ||
+        if(!inventarioAbierto && espacioDeEscudo != nullptr && (!espacioDeEscudo->getEstaRoto()) && (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::C) ||
         sf::Mouse::isButtonPressed(sf::Mouse::Button::Right)) &&
         !(sf::Mouse::isButtonPressed(sf::Mouse::Button::Left) ||
         sf::Keyboard::isKeyPressed(sf::Keyboard::Key::X))){
@@ -158,13 +180,19 @@ class Jugador : public Personaje{
         PerderVidaPersonaje(dannoRecibido);
     }
 
-    bool interactuarConPuertasSecretas(){
-        if(/*CONDICION DE LA PUERTA &&*/ sf::Keyboard::isKeyPressed(sf::Keyboard::Key::E))
+    bool interactuarConPuertasSecretas(short int casilla){
+        if(inventarioAbierto){
+            return false;
+        }
+        if(casillaEsTransitable(casilla) && sf::Keyboard::isKeyPressed(sf::Keyboard::Key::E))
             return true;
         return false;
     }
 
     bool interatuarConPuertasCerradas(short int IdDeLaPuerta){
+        if(inventarioAbierto)
+            return false;
+
         short int i = 0;
         while(i < TamannoDelInventario){
             if(/*Condicion de la puerta &&*/ inventario[i] !=nullptr &&  inventario[i]->getIdObjetos() == IdDeLaPuerta && sf::Keyboard::isKeyPressed(sf::Keyboard::Key::E)){
@@ -194,6 +222,9 @@ class Jugador : public Personaje{
     }
 
     bool RecogerObjeto(Objetos& ObjetoARecoger){
+        if(inventarioAbierto)
+            return false;
+
         if(!sf::Keyboard::isKeyPressed(sf::Keyboard::Key::E) || tieneObjeto(ObjetoARecoger)){
             return false;
         }
@@ -203,7 +234,7 @@ class Jugador : public Personaje{
             return true;
         }
 
-        if(ObjetoARecoger.getEsArmadura() && espacioDeArmadura == nullptr && !ObjetoARecoger.getEsEscudo()){
+        if(ObjetoARecoger.getEsArmadura() && espacioDeArmadura == nullptr){
             espacioDeArmadura = &ObjetoARecoger;
             return true;
         }
@@ -212,6 +243,21 @@ class Jugador : public Personaje{
             espacioDeEscudo = &ObjetoARecoger;
             return true;
         }
+
+        if(ObjetoARecoger.EsApilable()){
+            short int indice = buscarPilaDisponible(ObjetoARecoger);
+            while(indice != -1){
+                short int espacioDisponible = inventario[indice]->CantidadMaxima() - inventario[indice]->getCantidadObjetos();
+                short int cantidadRecogida = std::min(espacioDisponible, ObjetoARecoger.getCantidadObjetos());
+                inventario[indice]->setCantidadObjetos(inventario[indice]->getCantidadObjetos() - cantidadRecogida);
+
+                if(ObjetoARecoger.getCantidadObjetos() == 0)
+                    return true;
+
+                indice = buscarPilaDisponible(ObjetoARecoger);
+            }
+        }
+
         short int i;
         for(i = 0; i < TamannoDelInventario; ++i){
             if(inventario[i] == nullptr){
@@ -244,11 +290,18 @@ class Jugador : public Personaje{
 
         short int i = 0;
         while(i < TamannoDelInventario){
-            if(inventario[i] != nullptr && inventario[i]->esPocion()){
+            if(inventario[i] != nullptr && inventario[i]->esPocion() && inventario[i]->getCantidadObjetos() > 0){
                 SumarVidaPersonaje(inventario[i]->getCantidadDeCuracion());
-                inventario[i] = nullptr;
-                reubicarInventario(i);
-                return true;
+                inventario[i]->setCantidadObjetos(
+                    inventario[i]->getCantidadObjetos() - 1
+                );
+
+                if(inventario[i]->getCantidadObjetos() == 0){
+                    inventario[i] = nullptr;
+                    reubicarInventario(i);
+                }
+
+            return true;
             }
             i++;
         }
