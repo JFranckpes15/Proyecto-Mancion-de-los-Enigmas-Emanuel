@@ -1,3 +1,5 @@
+#ifndef GRAFOS_H
+#define GRAFOS_H
 #include <iostream>
 #include <queue> //Para implementar el algoritmo BFS
 #include <vector> //Almacenar la lista de adyacencia, vertices visitados y rutas
@@ -327,3 +329,4 @@ class Grafo{
         }
         
 };
+#endif
