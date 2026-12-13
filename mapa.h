@@ -1,6 +1,7 @@
 #include <iostream>
 #include <vector>
 #include <string>
+#include <fstream>
 
 constexpr short int TAM_UNIDAD = 64;// el constexpr sirve para que el valor se conozca desde que se compila // la unidad nos dice el tamaño en pixeles de cada unidad del boceto del mapa
 constexpr short int TAM_CELDA = 32; //el tamaño de las celdas para la colision
@@ -65,10 +66,7 @@ class habitacionEnMapa {
     }
 
     inline void inicializarMatrizColision(){
-        matrizColision.assign(
-            getFilasColision(),
-            std :: vector<short int>(getColumnasColision(), 0)//ahora se usan las dimensiones de colision
-        );
+        matrizColision.assign(getFilasColision(),std :: vector<short int>(getColumnasColision(), 0));//ahora se usan las dimensiones de colision
     }
 
     inline void setCelda(short int x, short int y, short int valor){ //Modifica el valor de una celda dependiendo de sus coordenadas
@@ -92,11 +90,35 @@ class habitacionEnMapa {
     }
 
     inline short int getColumnasColision(){//con estos dos sabremos la dimension para la colision gracias al ancho y alto original * los pixeles
-        return ancho * SUBDIVISION;
+        return ancho*SUBDIVISION;
     }
 
     inline short int getFilasColision(){
-        return alto * SUBDIVISION;
+        return alto*SUBDIVISION;
+    }
+
+    inline bool cargarMatrizColision(){
+        std :: string ruta = "accesorios/Colisiones/colision_" + std :: to_string(id) + ".txt";
+        std :: ifstream archivo(ruta);
+        if(!archivo.is_open()){
+            return false;
+        }
+        short int valor;
+        for(int y = 0; y < getFilasColision(); y++){
+            for(int x = 0; x < getColumnasColision(); x++){
+                if(!(archivo >> valor)){
+                    archivo.close();
+                    return false;
+                }
+                if(valor < 0 || valor > 5){
+                    archivo.close();
+                    return false;
+                }
+                setCelda(x, y, valor);
+            }
+        }
+        archivo.close();
+        return true;
     }
 };
 
@@ -228,9 +250,20 @@ class Mapa{ //Maneja la representación de las habitaciones
             habitaciones[19].setAlto(5);
             habitaciones[19].setRutaImagen("accesorios/Fondos/H_S_2.png");
 
-            //Inicializacion de las matrices de colision
+            //Inicializacion y carga de las matrices de colision
             for(short int i = 0; i < 20; i++){
                 habitaciones[i].inicializarMatrizColision();
+                if(i != 0){
+                    if(!habitaciones[i].cargarMatrizColision()){
+                        std :: cout << "Error al cargar la habitacion " << i << std :: endl;
+                        //Bloquear la habitacion si no se cargo correctamente
+                        for(int y = 0; y < habitaciones[i].getFilasColision(); y++){
+                            for(int x = 0; x < habitaciones[i].getColumnasColision(); x++){
+                                habitaciones[i].setCelda(x, y, 1);
+                            }
+                        }
+                    }
+                }
             }
         }
 
