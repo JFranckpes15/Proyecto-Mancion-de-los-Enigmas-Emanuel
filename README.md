@@ -23,7 +23,279 @@ El proyecto consta de un videojuego programado en c++, la libreria grafica emple
 
 ### *grafos.h*
 
+
 ### *mapa.h*
+
+La librería "mapa.h" contiene las clases encargadas de representar las habitaciones de la mansión, sus dimensiones, fondos, matrices de colisión y las coordenadas de las puertas que conectan una habitación con otra.
+
+Se utilizaron datos de tipo `short int` para almacenar los identificadores, dimensiones y valores de las matrices, ya que los números que se manejan no requieren un rango demasiado grande.
+
+#### `Clase habitacionEnMapa`
+
+Esta clase contiene los atributos necesarios para representar una habitación de manera individual.
+
+```cpp
+class habitacionEnMapa{
+    private:
+        short int id;
+        std :: string nombre;
+        short int ancho;
+        short int alto;
+        std :: string rutaImagen;
+        std :: vector<std :: vector<short int>> matrizColision;
+        std :: vector<PuertaMapa> puertas;
+
+    public:
+        /*METODOS SET, GET Y DE COLISION*/
+};
+```
+
+Los atributos que se manejan son:
+
+- **id:** Identificador de cada habitación.
+- **nombre:** Nombre de la habitación.
+- **ancho y alto:** Dimensiones establecidas en el boceto original del mapa.
+- **rutaImagen:** Dirección del archivo PNG correspondiente al fondo de la habitación.
+- **matrizColision:** Matriz que permite identificar los espacios por donde puede desplazarse el personaje.
+- **puertas:** Vector que almacena las coordenadas y destinos de las puertas de cada habitación.
+
+#### `Dimensiones y matriz de colision`
+
+Para determinar las dimensiones de las habitaciones y sus matrices de colisión se utilizaron las siguientes constantes:
+
+```cpp
+constexpr short int TAM_UNIDAD = 64;
+constexpr short int TAM_CELDA = 32;
+constexpr short int SUBDIVISION = TAM_UNIDAD / TAM_CELDA;
+```
+
+Cada unidad del boceto original equivale a 64 píxeles, mientras que cada celda de la matriz de colisión equivale a 32 píxeles. Esto permite tener una mayor precisión al momento de determinar los espacios por donde puede pasar el personaje.
+
+Por ejemplo, H3 tiene unas dimensiones originales de 11 x 9 unidades, por lo que su matriz de colisión tiene 22 columnas y 18 filas.
+
+Para almacenar las matrices se utilizaron vectores bidimensionales, debido a que no todas las habitaciones tienen las mismas dimensiones.
+
+Los valores que se manejan dentro de las matrices son los siguientes:
+
+| Valor | Descripción |
+|-------|-------------|
+| 0 | Espacio libre |
+| 1 | Pared, mueble u obstáculo |
+| 2 | Puerta abierta |
+| 3 | Puerta bloqueada |
+| 4 | Puerta secreta |
+| 5 | Ubicación de un objeto |
+
+Para la elaboración de las matrices se desarrolló un programa de prueba utilizando SFML, el cual permitía visualizar el fondo de cada habitación y asignar manualmente los valores de las celdas mediante el mouse.
+
+Las matrices se guardaron en archivos TXT dentro de la carpeta:
+
+`accesorios/Colisiones/`
+
+De esta manera no fue necesario escribir todos los valores directamente dentro del código de la librería.
+
+#### `METODOS DE COLISION`
+
+```cpp
+inline short int getCelda(short int x, short int y){
+    if(x >= 0 && x < getColumnasColision() &&
+       y >= 0 && y < getFilasColision()){
+        return matrizColision[y][x];
+    }
+    return 1;
+}
+```
+
+Este método permite consultar el valor de una celda mediante sus coordenadas. En caso de que las coordenadas estén fuera de los límites de la matriz, se devuelve un 1 para que se considere como un obstáculo.
+
+```cpp
+inline bool puedeCaminar(short int x, short int y){
+    short int valor = getCelda(x, y);
+    return valor == 0 || valor == 2;
+}
+```
+
+Se utiliza para determinar si una celda permite el desplazamiento del personaje. Los valores que permiten el paso son el 0 y el 2.
+
+También se cuenta con los siguientes métodos:
+
+- `setCelda()`: Permite modificar el valor de una celda.
+- `getColumnasColision()`: Devuelve la cantidad de columnas de la matriz.
+- `getFilasColision()`: Devuelve la cantidad de filas de la matriz.
+- `inicializarMatrizColision()`: Inicializa la matriz dependiendo de las dimensiones de la habitación.
+- `cargarMatrizColision()`: Recupera los valores almacenados en el archivo TXT correspondiente a la habitación.
+
+En caso de que una matriz no pueda cargarse correctamente, se bloquean sus celdas para evitar que el personaje pueda desplazarse por una habitación sin colisiones definidas.
+
+#### `Estructura PuertaMapa`
+
+Para almacenar la ubicación de las puertas se utilizó la siguiente estructura:
+
+```cpp
+struct PuertaMapa{
+    short int destino;
+    short int xInicio;
+    short int yInicio;
+    short int xFin;
+    short int yFin;
+};
+```
+
+Se decidió manejar las puertas mediante un rango de coordenadas debido a que una puerta puede ocupar varias celdas de la matriz.
+
+El atributo `destino` almacena el ID de la habitación a la que conduce la puerta, mientras que los demás atributos delimitan el espacio que ocupa.
+
+Cada habitación cuenta con un vector de estas estructuras, ya que la cantidad de puertas puede variar dependiendo de la habitación.
+
+```cpp
+inline short int getDestinoPuerta(short int x, short int y){
+
+    short int valor = getCelda(x, y);
+
+    if(valor != 2 && valor != 3 && valor != 4){
+        return -1;
+    }
+
+    for(int i = 0; i < puertas.size(); i++){
+
+        if(x >= puertas[i].xInicio &&
+           x <= puertas[i].xFin &&
+           y >= puertas[i].yInicio &&
+           y <= puertas[i].yFin){
+
+            return puertas[i].destino;
+        }
+    }
+
+    return -1;
+}
+```
+
+Mediante una búsqueda lineal en el vector de puertas se determina si las coordenadas pertenecen a alguna de ellas. En caso de encontrarla, se devuelve el ID de la habitación destino.
+
+Antes de realizar la búsqueda se verifica que la celda realmente corresponda a una puerta, ya que algunas puertas no tienen una forma completamente rectangular.
+
+#### `Posiciones de llegada`
+
+Para evitar que el personaje aparezca encima de una puerta al cambiar de habitación, se implementó el método `getPosicionLlegada()`.
+
+Este método busca la puerta que conecta con la habitación de origen y calcula sus coordenadas centrales.
+
+Posteriormente se recorre la matriz de colisión buscando una celda libre cercana a dicha puerta. Para calcular la distancia se utiliza la siguiente operación:
+
+```cpp
+int distancia = std :: abs(columna - centroX)
+              + std :: abs(fila - centroY);
+```
+
+Esta operación corresponde a la distancia Manhattan, la cual permite calcular la distancia entre dos puntos dentro de una matriz utilizando sus coordenadas horizontales y verticales.
+
+Se conserva la celda libre con la menor distancia y se devuelven sus coordenadas mediante parámetros por referencia.
+
+#### `Clase Mapa`
+
+La clase Mapa se encarga de almacenar y administrar todas las habitaciones de la mansión.
+
+```cpp
+class Mapa{
+    private:
+        habitacionEnMapa habitaciones[20];
+
+    public:
+        /*CONSTRUCTOR Y METODOS DE CONSULTA*/
+};
+```
+
+Se utilizó un arreglo de 20 habitaciones, ya que desde la elaboración del boceto se conocía la cantidad de espacios que tendría el mapa, incluyendo la salida de la mansión.
+
+Dentro del constructor se asignan los identificadores, nombres, dimensiones y rutas de las imágenes. Posteriormente se inicializan y cargan las matrices de colisión y se registran las puertas de cada habitación.
+
+Debido a que el arreglo de habitaciones es privado, se implementaron métodos públicos para consultar la información desde las demás librerías del proyecto.
+
+#### `METODOS PUBLICOS DE MAPA`
+
+| Método | Funcionamiento |
+|--------|----------------|
+| `getIdHabitacion(posicion)` | Devuelve el ID de una habitación. |
+| `getRutaImagenHabitacion(posicion)` | Devuelve la ruta de su fondo. |
+| `getAnchoHabitacion(posicion)` | Devuelve su ancho original. |
+| `getAltoHabitacion(posicion)` | Devuelve su alto original. |
+| `getCelda(idHabitacion, x, y)` | Consulta el valor de una celda. |
+| `puedeCaminar(idHabitacion, x, y)` | Determina si una celda permite el desplazamiento. |
+| `setCelda(idHabitacion, x, y, valor)` | Modifica el valor de una celda. |
+| `getDestinoPuerta(idHabitacion, x, y)` | Devuelve el ID de la habitación destino o -1 si no existe una puerta. |
+| `getPosicionLlegada(destino, origen, x, y)` | Obtiene las coordenadas de llegada a otra habitación. |
+| `getHabitacionInicial()` | Devuelve el ID de la habitación donde comienza el juego. |
+| `getPosicionInicialX()` | Devuelve la coordenada inicial en X. |
+| `getPosicionInicialY()` | Devuelve la coordenada inicial en Y. |
+
+El personaje comienza en H3, correspondiente a la habitación con ID 16, en las coordenadas (10,10) de su matriz de colisión.
+
+#### `Integracion con las demas librerias`
+
+La librería mapa.h se encarga de la representación física de las habitaciones, mientras que grafos.h se encarga de manejar las conexiones y las restricciones de acceso entre ellas.
+
+Para consultar si el personaje puede desplazarse por una celda se puede utilizar:
+
+```cpp
+mapa.puedeCaminar(idHabitacion, x, y);
+```
+
+En caso de manejar el desplazamiento del personaje mediante píxeles, las coordenadas deben convertirse a celdas antes de realizar la consulta:
+
+```cpp
+int celdaX = posicionX / TAM_CELDA;
+int celdaY = posicionY / TAM_CELDA;
+```
+
+Estas operaciones consideran las dimensiones originales del mapa. En caso de redimensionar gráficamente el fondo, se debe tomar en cuenta la escala utilizada.
+
+Para realizar una transición entre habitaciones se puede consultar primero el destino de la puerta:
+
+```cpp
+short int destino = mapa.getDestinoPuerta(idHabitacion, x, y);
+```
+
+Una vez comprobado mediante el grafo que se permite el acceso, se pueden obtener las coordenadas de llegada:
+
+```cpp
+short int llegadaX, llegadaY;
+
+if(mapa.getPosicionLlegada(destino, idHabitacion,
+                         llegadaX, llegadaY)){
+    /*ACTUALIZAR HABITACION Y COORDENADAS DEL PERSONAJE*/
+}
+```
+
+El destino 0 corresponde a la salida de la mansión, por lo que no requiere calcular una posición de llegada.
+
+La detección de proximidad, la interacción mediante la tecla E, la validación de llaves y el cambio de habitación se realizan durante la integración con las demás librerías.
+
+Al desbloquear o descubrir una puerta se debe mantener actualizado su estado tanto en el grafo como en la matriz de colisión, según corresponda.
+
+#### `Pruebas realizadas`
+
+Durante el desarrollo de la librería se realizaron diferentes pruebas para comprobar su funcionamiento antes de integrarla con el resto del proyecto.
+
+- Carga de las 19 matrices de colisión.
+- Registro de 37 puertas, considerando las conexiones de ida y vuelta y la salida de la mansión.
+- Validación de las 424 celdas correspondientes a puertas.
+- Comprobación de los destinos de las puertas.
+- Comprobación de las coordenadas de llegada.
+- Validación de la posición inicial del personaje.
+- Pruebas gráficas de las transiciones entre habitaciones utilizando SFML.
+
+Las pruebas automáticas finalizaron con 0 errores y posteriormente se comprobó de manera visual que las puertas dirigieran a las habitaciones correspondientes.
+
+Estas pruebas se realizaron de manera independiente, por lo que las interacciones con el personaje, el inventario y las restricciones del grafo deberán comprobarse durante la integración final.
+
+#### `Apoyo de inteligencia artificial`
+
+Durante el desarrollo del mapa se utilizaron herramientas de inteligencia artificial como apoyo para la generación de los fondos en pixel art, la resolución de dudas de programación, la elaboración de algunos fragmentos de código y la corrección de errores.
+
+También se utilizaron como apoyo para desarrollar los programas de prueba de las matrices de colisión y las transiciones entre habitaciones.
+
+Las propuestas obtenidas fueron revisadas, adaptadas y probadas durante el desarrollo del mapa.
 
 ### *personaje.h*
 se usaron datos de tipo *short int* pues estos solo ocupan 2 bytes de espacio, de esa forma se mantiene más bajo el gasto en memoria.
