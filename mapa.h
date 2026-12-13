@@ -1,3 +1,6 @@
+#ifndef MAPA_H
+#define MAPA_H
+
 #include <iostream>
 #include <vector>
 #include <string>
@@ -473,3 +476,5 @@ class Mapa{ //Maneja la representación de las habitaciones
         return habitaciones[posicion].getAlto();
     }
 };
+
+#endif
