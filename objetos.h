@@ -118,7 +118,7 @@ class escudo : public armadura{
     }
 
     inline void PerderDurabilidad(short int dannoRecibido) override {
-        if(EstaRoto)
+        if(EstaRoto || dannoRecibido <= 0)
             return;
         setDurabilidad(durabilidad - dannoRecibido);
     }
@@ -129,9 +129,9 @@ class Posion : public Objetos{
     short int cantidadDeCuracion;
 
     public:
-    Posion(short int IdObjeto, const std::string& nombreObjeto, short int CantidadObjetos, short int CantidadDECuracion) : Objetos :: Objetos(IdObjeto, nombreObjeto, CantidadObjetos), cantidadDeCuracion(CantidadDECuracion){}
+    Posion(short int IdObjeto, const std::string& nombreObjeto, short int CantidadObjetos, short int CantidadDECuracion) : Objetos :: Objetos(IdObjeto, nombreObjeto, CantidadObjetos), cantidadDeCuracion(CantidadDECuracion <= 0 ? 0 : CantidadDECuracion){}
 
-    void setCantidadDeCuracion(short int cantidadDeCuracion) override {this->cantidadDeCuracion = cantidadDeCuracion;}
+    void setCantidadDeCuracion(short int cantidadDeCuracion) override {this->cantidadDeCuracion = (cantidadDeCuracion <= 0 ? 0 : cantidadDeCuracion);}
     short int getCantidadDeCuracion() const override {return cantidadDeCuracion;}
 
     bool esPocion() const override {return true;}

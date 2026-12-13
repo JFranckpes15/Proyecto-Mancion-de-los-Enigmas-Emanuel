@@ -16,15 +16,21 @@ class Personaje{
     std::pair <short int, short int> coordenadas;
 
     public:
-    Personaje(const std::string& nombre, short int vida, const std::pair<short int, short int>& coordenadas) : nombre(nombre), vida(vida), coordenadas(coordenadas){}
+    Personaje(const std::string& nombre, short int vida, const std::pair<short int, short int>& coordenadas) : nombre(nombre), vida(vida <= 0 ? 0 : vida), coordenadas(coordenadas){}
 
     inline void setNombre(const std::string& nombre){this->nombre = nombre;}
     inline const std::string& getNombre() const {return nombre;}
 
-    inline void setVida(short int vida){this->vida = vida;}
+    inline void setVida(short int vida){this->vida = (vida <= 0 ? 0 : vida);}
     inline short int getVida() const {return vida;}
-    inline void PerderVidaPersonaje(short int danno) {vida -= danno;}
+    inline void PerderVidaPersonaje(short int danno) {
+        if(danno <= 0)
+            return;
+        vida = (vida >= danno ? vida -danno : 0);
+    }
     inline void SumarVidaPersonaje(short int curacion) {
+        if(curacion <= 0)
+            return;
         if(vida + curacion <= VidaMaximaDeJugador)
             vida += curacion;
         else
@@ -43,15 +49,26 @@ class Personaje{
 
 class Jugador : public Personaje{
     private:
+    /*INVENTARIO*/
     Objetos* inventario[TamannoDelInventario];
     Objetos* espacioDeArmadura;
     Objetos* espacioDeArma;
     Objetos* espacioDeEscudo;
+    /*ARMAS*/
     bool inventarioAbierto;
     short int objetoSeleccionado;
+    /*NOTAS*/
     std::string mensajeInventario;
+    /*ATAQUE*/
+    sf::Clock relojDeAtaque;
+    const float tiempoEntreAtaques = 0.5f;
+    /*MOVIMIENTO*/
+    sf::Clock relojDeMovimiento;
+    float tiempoEntreMovimientos = 0.15f;
+    float tiempoacumulado;
 
     //METODOS PRIVADOS
+    /*INVENTARIO*/
     bool tieneObjeto(const Objetos& objeto) const {
     if(espacioDeArma == &objeto ||
         espacioDeArmadura == &objeto ||
@@ -62,12 +79,26 @@ class Jugador : public Personaje{
         if(inventario[i] == &objeto)
             return true;
     }
+    }
+
+    /*MOVIMIENTO*/
+    bool casillaEsTransitable(short int casilla){
+        switch(casilla){
+            case 0:
+            case 2:
+            case 5:return true;
+
+            case 4: return sf::Keyboard::isKeyPressed(sf::Keyboard::Key::E);
+
+            case 1:
+            case 3: return false;
+        }
 
     return false;
-}
+    }
 
     public:
-    Jugador(const std::string& nombre, short int vida, const std::pair<short int, short int>& coordenadas) : Personaje :: Personaje(nombre, vida, coordenadas), espacioDeArmadura(nullptr), espacioDeArma(nullptr), espacioDeEscudo(nullptr), inventarioAbierto(false), objetoSeleccionado(0) {
+    Jugador(const std::string& nombre, short int vida, const std::pair<short int, short int>& coordenadas) : Personaje :: Personaje(nombre, vida, coordenadas), espacioDeArmadura(nullptr), espacioDeArma(nullptr), espacioDeEscudo(nullptr), inventarioAbierto(false), objetoSeleccionado(0), tiempoacumulado(0.0f) {
         for(short int i = 0; i < TamannoDelInventario; i++){
             inventario[i] = nullptr;
         }
@@ -77,13 +108,19 @@ class Jugador : public Personaje{
     inline const Objetos* getArmaduraEquipada() const {return espacioDeArmadura;}
     inline const Objetos* getEscudoEquipado() const {return espacioDeEscudo;}
 
+    inline bool JugadorEstaVivo(){return getVida() > 0;}
+
     void cambiarPosicion() override{
+        tiempoacumulado = relojDeMovimiento.restart().asSeconds();
+        if(tiempoacumulado < tiempoEntreMovimientos)
+            return;
+
         if(sf::Keyboard::isKeyPressed(sf::Keyboard::Key::W) || sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Up))
-            coordenadas.second++;
+            coordenadas.second--;
         if(sf::Keyboard::isKeyPressed(sf::Keyboard::Key::A) || sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Left))
             coordenadas.first--;
         if(sf::Keyboard::isKeyPressed(sf::Keyboard::Key::S) || sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Down))
-            coordenadas.second--;
+            coordenadas.second++;
         if(sf::Keyboard::isKeyPressed(sf::Keyboard::Key::D) || sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Right))
             coordenadas.first++;
     }
@@ -93,6 +130,11 @@ class Jugador : public Personaje{
         sf::Keyboard::isKeyPressed(sf::Keyboard::Key::X)) &&
         !(sf::Keyboard::isKeyPressed(sf::Keyboard::Key::C) ||
         sf::Mouse::isButtonPressed(sf::Mouse::Button::Right))){
+            if(relojDeAtaque.getElapsedTime().asSeconds() < tiempoEntreAtaques)
+                return 0;
+
+            relojDeAtaque.restart();
+
             if(espacioDeArma == nullptr){return 1;}
             return 1 + espacioDeArma->getDannoArma();
         }
