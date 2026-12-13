@@ -7,6 +7,9 @@
 #include <utility> //en esta nos permite trabajar con pares ordenados
 #include <SFML/Graphics.hpp> // libreria grafica
 #include <algorithm> //nomspoermite usar min
+#include <process.h>
+#include <cstdlib>
+#include <cstdio>
 #include "objetos.h" //permite trabajar la clase objetos
 #include "mapa.h" // permite trabajar con las estructuras de mapas implementadas
 #include "grafos.h"
@@ -75,6 +78,11 @@ class Jugador : public Personaje{
     float tiempoacumulado;
     /*CONDICION DE VICTORIA*/
     bool victoria;
+    /*REINICIAR*/
+    sf::Clock relojDeReinico;
+    bool presionandoR;
+    bool reinicioHabilitado;
+    const float tiempoDeReinicio = 3.0f;
 
     //METODOS PRIVADOS
     /*INVENTARIO*/
@@ -137,8 +145,40 @@ class Jugador : public Personaje{
     return true;
 }
 
+void reiniciarPartida(){
+
+    if(!sf::Keyboard::isKeyPressed(sf::Keyboard::Key::R)){
+        presionandoR = false;
+        reinicioHabilitado = true;
+        return;
+    }
+
+    if(!reinicioHabilitado)
+        return;
+
+    if(!presionandoR){
+        relojDeReinico.restart();
+        presionandoR = true;
+        return;
+    }
+
+    if(relojDeReinico.getElapsedTime().asSeconds() >= tiempoDeReinicio){
+
+        reinicioHabilitado = false;
+
+        wchar_t* ruta = nullptr;
+
+        if(_get_wpgmptr(&ruta) != 0 || ruta == nullptr)
+            return;
+
+        _wexecl(ruta, L"juego.exe", static_cast<const wchar_t*>(nullptr));
+
+        std::perror("Error al reiniciar la partida");
+    }
+}
+
     public:
-    Jugador(const std::string& nombre, short int vida, const std::pair<short int, short int>& coordenadas) : Personaje :: Personaje(nombre, vida, coordenadas), espacioDeArmadura(nullptr), espacioDeArma(nullptr), espacioDeEscudo(nullptr), inventarioAbierto(false), objetoSeleccionado(0), tiempoacumulado(0.0f) {
+    Jugador(const std::string& nombre, short int vida, const std::pair<short int, short int>& coordenadas) : Personaje :: Personaje(nombre, vida, coordenadas), espacioDeArmadura(nullptr), espacioDeArma(nullptr), espacioDeEscudo(nullptr), inventarioAbierto(false), objetoSeleccionado(0), tiempoacumulado(0.0f), presionandoR(false), reinicioHabilitado(false) {
         for(short int i = 0; i < TamannoDelInventario; i++){
             inventario[i] = nullptr;
         }
@@ -154,6 +194,12 @@ class Jugador : public Personaje{
     inline bool JugadorEstaVivo(){return getVida() > 0;}
 
     void cambiarPosicion(Mapa& mapa, Grafo& grafo) override{
+
+    reiniciarPartida();
+
+    if(victoria || !JugadorEstaVivo())
+        return;
+
         if(victoria || !JugadorEstaVivo())
             return;
 
