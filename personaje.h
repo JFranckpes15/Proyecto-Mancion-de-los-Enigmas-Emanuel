@@ -1,178 +1,205 @@
-#include <iostream>
+#ifndef PERSONAJE_H
+#define PERSONAJE_H
+#define TamannoDelInventario 10
+#define VidaMaximaDeJugador 100
+
+#include <string>
 #include <utility> //en esta nos permite trabajar con pares ordenados
+#include <SFML/Graphics.hpp> // libreria grafica
+#include "objetos.h" //permite trabajar la clase objetos
+#include "enemigos.h" // permite obtener las coordenadas del enemigo
 
-enum class clasificacion {
-    arma, // 0 terminada
-    escudo, // 1 terminada
-    armadura, // 2 terminda
-    pocion, // 3 terminada
-    llave, // 4 terminada
-    mochila, // 5 
-};
-
-class objetos{
-    protected:
-    short int id;
-    std :: string nombre;
-    short int cantidad;
-
-    public:
-    objetos(){
-        this -> id = 0;
-        this -> nombre = "";
-        this -> cantidad = 0;
-    }
-
-    inline void setId(short int id){
-        this -> id = id;
-    }
-
-    inline void setNombre(std :: string nombre){
-        this -> nombre = nombre;
-    }
-
-    inline void setCantidad(short int cantidad){
-        this -> cantidad = cantidad;
-    }
-
-    inline short int getId(){
-        return this -> id;
-    }
-
-    inline std :: string getNombre(){
-        return this -> nombre;
-    }
-
-    inline short int getCantidad(){
-        return this -> cantidad;
-    }
-};
-
-class arma : public objetos{
+class Personaje{
     private:
-    short int ataque;
-
-    public:
-    arma(){
-        this -> ataque = 0;
-    }
-
-    inline void setAtaque(short int ataque){
-        this -> ataque = ataque;
-    }
-
-    inline short int getAtaque(){
-        return this -> ataque;
-    }
-};
-
-class armadura : public objetos{
-    private : 
-    short int defensa; // en decimales entre 0 y 1
-    public:
-    armadura(){
-        this -> defensa = 0;
-    }
-
-    inline void setDefensa(short int defensa){
-        this -> defensa = defensa;
-    }
-
-    inline short int getDefensa(){
-        return this -> defensa;
-    }
-
-    inline short int calculardannorecivido(short int ataque){
-        return ataque * defensa;
-    }
-};
-
-class escudo : public armadura{
-    private:
-    short int durabilidadDeEscudo;
-    bool roto = false;
-
-    public:
-    escudo(){
-        this -> durabilidadDeEscudo = 0;
-    }
-
-    inline void setDurabilidad(short int durabilidad){
-        this -> durabilidadDeEscudo = durabilidad;
-    }
-
-    inline short int getDurabilidad(){
-        return this -> durabilidadDeEscudo;
-    }
-
-    short int recibirgolpe(short int ataque){
-        if (roto == true)
-            return -1;
-        this->durabilidadDeEscudo -= calculardannorecivido(ataque);
-        if(durabilidadDeEscudo <= 0){
-            roto = true;
-        }
-        return ataque * getDefensa();
-    }
-};
-
-class posion : public objetos{
-    private:
-    short int curacion;
-    public:
-    inline posion(){
-        curacion = 0;
-    }
-
-    inline void setCuracion(short int curacion){
-        this->curacion = curacion;
-    }
-
-    inline short int getCuracion(){
-        return curacion;
-    }
-};
-
-class mochila : public objetos{
-    private:
-    short int tamannoDeMochila;
-    objetos** inventarioAmpliado;
-    short int inventarioUsado;
-    public:
-    mochila(){
-        tamannoDeMochila = 0;
-        inventarioAmpliado = nullptr;
-        inventarioUsado = 0;
-    }
-    ~mochila(){
-
-    }
-
-    void setTamannoDeMochila(short int tamannoDeMochila){
-        this->tamannoDeMochila = tamannoDeMochila;
-        inventarioAmpliado = new objetos* [tamannoDeMochila];
-    }
-
-    inline short int getTamannoDeMochila(){
-        return tamannoDeMochila;
-    }
-
-    inline short int getInventarioUsado(){
-        return inventarioUsado;
-    }
-
-    bool meterObjetoEnLaMochila(objetos& objetoAGuardar){
-        if(tamannoDeMochila == inventarioUsado)
-            return false;
-        *inventarioAmpliado[inventarioUsado] = objetoAGuardar;
-        inventarioUsado++;
-        return true;
-    }
-};
-
-struct personaje {
     std :: string nombre;
     short int vida;
-    pair <short int, short int> cordenadas;
-    objetos* inventario;
+    protected:
+    std::pair <short int, short int> coordenadas;
+
+    public:
+    Personaje(const std::string& nombre, short int vida, const std::pair<short int, short int>& coordenadas) : nombre(nombre), vida(vida), coordenadas(coordenadas){}
+
+    inline void setNombre(const std::string& nombre){this->nombre = nombre;}
+    inline const std::string& getNombre() const {return nombre;}
+
+    inline void setVida(short int vida){this->vida = vida;}
+    inline short int getVida() const {return vida;}
+    inline void PerderVidaPersonaje(short int danno) {vida -= danno;}
+    inline void SumarVidaPersonaje(short int curacion) {
+        if(vida + curacion <= VidaMaximaDeJugador)
+            vida += curacion;
+        else
+            vida = VidaMaximaDeJugador;
+    }
+
+    inline void setCoordenadas(const std::pair<short int, short int>& coordenadas){this->coordenadas = coordenadas;}
+    inline const std::pair<short int, short int> getCoordenadas() const {return coordenadas;}
+
+    virtual void cambiarPosicion() = 0;
+
+    virtual short int atacar() = 0;
+
+    ~Personaje() = default;
 };
+
+class Jugador : public Personaje{
+    private:
+    Objetos** inventario;
+    Objetos* espacioDeArmadura;
+    Objetos* espacioDeArma;
+    Objetos* espacioDeEscudo;
+    bool inventarioAbierto;
+    short int objetoSeleccionado;
+    std::string mensajeInventario;
+
+    public:
+    Jugador(const std::string& nombre, short int vida, const std::pair<short int, short int>& coordenadas) : Personaje :: Personaje(nombre, vida, coordenadas), espacioDeArma(nullptr), espacioDeArmadura(nullptr), espacioDeEscudo(nullptr), inventarioAbierto(false), objetoSeleccionado(0) {
+        inventario = new Objetos* [TamannoDelInventario];
+        for(short int i = 0; i < TamannoDelInventario; i++){
+            inventario[i] = nullptr;
+        }
+    }
+
+    inline const Objetos* getArmaEquipada() const {return espacioDeArma;}
+    inline const Objetos* getArmaduraEquipada() const {return espacioDeArmadura;}
+    inline const Objetos* getEscudoEquipado() const {return espacioDeEscudo;}
+
+    void cambiarPosicion() override{
+        if(sf::Keyboard::isKeyPressed(sf::Keyboard::Key::W) || sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Up))
+            coordenadas.second++;
+        if(sf::Keyboard::isKeyPressed(sf::Keyboard::Key::A) || sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Left))
+            coordenadas.first--;
+        if(sf::Keyboard::isKeyPressed(sf::Keyboard::Key::S) || sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Down))
+            coordenadas.second--;
+        if(sf::Keyboard::isKeyPressed(sf::Keyboard::Key::D) || sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Right))
+            coordenadas.first++;
+    }
+
+    short int atacar() override {
+        short int i=0;
+        if(sf::Mouse::isButtonPressed(sf::Mouse::Button::Left) || sf::Keyboard::isKeyPressed(sf::Keyboard::Key::X) && !(sf::Keyboard::isKeyPressed(sf::Keyboard::Key::C) || sf::Mouse::isButtonPressed(sf::Mouse::Button::Right))){
+            if(espacioDeArma == nullptr){return 1;}
+            return 1 + espacioDeArma->getDannoArma();
+        }
+        return 0;
+    }
+
+    void recibirDanno(short int dannoRecibido){
+        short int i = 0;
+
+        while(i < TamannoDelInventario){
+            if(inventario[i]->getIdObjetos() == 0 && !inventario[i]->getEstaRoto() && (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::C) || sf::Mouse::isButtonPressed(sf::Mouse::Button::Right)) && !(sf::Mouse::isButtonPressed(sf::Mouse::Button::Left) || sf::Keyboard::isKeyPressed(sf::Keyboard::Key::X))){
+                inventario[i]->PerderDurabilidad(dannoRecibido);
+                dannoRecibido -= inventario[i]->calcularAbsorcionDeDanno(dannoRecibido);
+                break;
+            }
+            i++;
+        }
+
+        if(espacioDeArmadura != nullptr){
+            dannoRecibido -= espacioDeArmadura->calcularAbsorcionDeDanno(dannoRecibido);
+        }
+
+        PerderVidaPersonaje(dannoRecibido);
+    }
+
+    bool interactuarConPuertasSecretas(){
+        if(/*CONDICION DE LA PUERTA &&*/ sf::Keyboard::isKeyPressed(sf::Keyboard::Key::E))
+            return true;
+        return false;
+    }
+
+    bool interatuarConPuertasCerradas(short int IdDeLaPuerta){
+        short int i = 0;
+        while(i < TamannoDelInventario){
+            if(/*Condicion de la puerta &&*/ inventario[i]->getIdObjetos() == IdDeLaPuerta && sf::Keyboard::isKeyPressed(sf::Keyboard::Key::E)){
+                inventario[i] = nullptr;
+                reubicarInventario(i);
+                return true;
+            }
+            i++;
+        }
+        return false;
+    }
+
+    void abrirElInventario() {
+    inventarioAbierto = !inventarioAbierto;
+}
+
+    bool estaAbiertoElInventario() const {
+        return inventarioAbierto;
+    }
+
+    const Objetos* getObjetoDelInventario(int indice) const {
+        if (indice < 0 || indice >= TamannoDelInventario) {
+            return nullptr;
+        }
+
+        return inventario[indice];
+    }
+
+    bool RecogerObjeto(Objetos& ObjetoARecoger){
+        if(!sf::Keyboard::isKeyPressed(sf::Keyboard::Key::E)){
+            return false;
+        }
+
+        if(ObjetoARecoger.getEsEspada() && espacioDeArma == nullptr){
+            espacioDeArma = &ObjetoARecoger;
+            return true;
+        }
+
+        if(ObjetoARecoger.getEsArmadura() && espacioDeArmadura == nullptr && !ObjetoARecoger.getEsEscudo()){
+            espacioDeArmadura = &ObjetoARecoger;
+            return true;
+        }
+
+        if(ObjetoARecoger.getEsEscudo() && espacioDeEscudo == nullptr){
+            espacioDeEscudo = &ObjetoARecoger;
+            return true;
+        }
+        short int i;
+        for(i = 0; i < TamannoDelInventario; ++i){
+            if(inventario[i] == nullptr){
+                inventario[i] = &ObjetoARecoger;
+                return true;
+            }
+        }
+        if(i == TamannoDelInventario)
+            return false;
+    }
+
+    void cambiarPosicionDelInventario(short int A, short int B){
+        Objetos* auxiliar = nullptr;
+        auxiliar = inventario[A];
+        inventario[A] = inventario[B];
+        inventario[B] = auxiliar;
+    }
+
+    void reubicarInventario(short int indice){
+        if (indice >= TamannoDelInventario || indice < 0)
+            return;
+        for(short int i = indice; i < TamannoDelInventario - 1; i++)
+            cambiarPosicionDelInventario(i, i+1);
+    }
+
+    bool consumirPosion(){
+        if(!sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Z))
+            return false;
+
+        short int i = 0;
+        while(i < TamannoDelInventario){
+            if(inventario[i] != nullptr){
+                if(inventario[i]->getIdObjetos() == 0 /*ID DE POSION*/){
+                    SumarVidaPersonaje(inventario[i]->getCantidadDeCuracion());
+                    inventario[i] = nullptr;
+                    reubicarInventario(i);
+                    return true;
+                }
+                i++;
+            }
+        }
+        return false;
+    }
+};
+
+#endif

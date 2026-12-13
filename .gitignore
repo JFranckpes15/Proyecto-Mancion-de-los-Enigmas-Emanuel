@@ -9,3 +9,8 @@
 */.jar
 */.war
 */.ear
+.vscode/
+
+
+/prueva.cpp
+/prueva.exe
