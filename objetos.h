@@ -18,7 +18,14 @@ class Objetos{
     inline void setNombreObjeto(const std::string& nombreObjeto){this->nombreObjeto = nombreObjeto;}
     inline const std :: string& getNombreObjeto() const {return nombreObjeto;}
 
-    inline void setCantidadObjetos(short int CantidadObjetos){this->CantidadObjetos = (CantidadObjetos > 0 ? CantidadObjetos : 0);}
+    inline void setCantidadObjetos(short int CantidadObjetos){
+        if(CantidadObjetos <= 0)
+            this->CantidadObjetos = 0;
+        else if(CantidadObjetos > CantidadMaxima())
+            this->CantidadObjetos = CantidadMaxima();
+        else
+            this->CantidadObjetos = CantidadObjetos;
+    }
     inline short int getCantidadObjetos() const {return CantidadObjetos;}
 
     /*METODOS VIRTUALES DE FUNCIONES DERIVADAS*/
@@ -53,7 +60,10 @@ class Objetos{
     virtual const std::string& getTextoDeNota() const {
     static const std::string textoVacio;
     return textoVacio;
-}
+    }
+
+    //LLAVES
+    virtual bool EsLlave() const {return false;}
 
     //Destructor
     virtual ~Objetos() = default;
@@ -132,7 +142,9 @@ class Posion : public Objetos{
     short int cantidadDeCuracion;
 
     public:
-    Posion(short int IdObjeto, const std::string& nombreObjeto, short int CantidadObjetos, short int CantidadDECuracion) : Objetos :: Objetos(IdObjeto, nombreObjeto, CantidadObjetos), cantidadDeCuracion(CantidadDECuracion <= 0 ? 0 : CantidadDECuracion){}
+    Posion(short int IdObjeto, const std::string& nombreObjeto, short int CantidadObjetos, short int CantidadDECuracion) : Objetos :: Objetos(IdObjeto, nombreObjeto, CantidadObjetos), cantidadDeCuracion(CantidadDECuracion <= 0 ? 0 : CantidadDECuracion){
+        setCantidadObjetos(CantidadObjetos);
+    }
 
     inline bool EsPocion() const override {return true;}
     inline bool EsApilable() const override {return true;}
@@ -152,6 +164,13 @@ class Nota : public Objetos{
     Nota(short int IdObjeto, const std::string& nombreObjeto, short int CantidadObjetos, const std::string& texto) : Objetos::Objetos(IdObjeto, nombreObjeto, CantidadObjetos), texto(texto){}
 
     const std::string& getTextoDeNota() const override {return texto;}
+};
+
+class Llave : public Objetos{
+    public:
+    Llave(short int Id, const std::string& Nombre) : Objetos::Objetos(Id, Nombre, 1) {}
+
+    bool EsLlave() const override {return true;}
 };
 
 #endif
