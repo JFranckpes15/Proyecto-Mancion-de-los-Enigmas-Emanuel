@@ -41,6 +41,70 @@ estaVivo(): Verifica si el enemigo sigue vivo.
 mostrarInformacion(): Muestra los datos del enemigo.
 obtenerRecompensa(): Devuelve la recompensa del enemigo.
 
+## Actualizacion del de enemigos.h 13-12-26
+
+### Estructura DatosEnemigo
+
+Esta estructura permite almacenar los datos numéricos de los enemigos para su posterior escritura y lectura mediante archivos binarios.
+
+Contiene los siguientes atributos:
+
+- `int vidaActual`: Vida actual del enemigo.
+- `int vidaMaxima`: Vida máxima del enemigo.
+- `int ataque`: Cantidad de daño que puede ocasionar.
+- `float velocidad`: Velocidad de movimiento.
+
+### Manejo de archivos binarios
+
+La librería implementa dos funciones para administrar las estadísticas de los enemigos.
+
+#### guardarDatosEnemigos()
+
+Se encarga de almacenar las estadísticas predeterminadas de los cinco tipos de enemigos dentro del archivo binario `accesorios/enemigos.dat`.
+
+Retorna un valor booleano que indica si la escritura se realizó correctamente.
+
+#### leerDatosEnemigo(int id)
+
+Permite recuperar las estadísticas de un enemigo mediante su identificador, utilizando acceso directo al archivo binario mediante `seekg()`.
+
+En caso de presentar algún error de lectura o encontrar datos inválidos, se utilizarán los valores predeterminados correspondientes.
+
+### Herencia de enemigos
+
+La clase `Enemigos` funciona como clase base de cinco clases derivadas, cada una con características e imágenes propias.
+
+| Clase | ID | Vida | Ataque | Velocidad |
+|---|---|---|---|---|
+| Sombra | 0 | 50 | 10 | 1.0 |
+| Espectro | 1 | 40 | 15 | 2.0 |
+| EnteOscuro | 2 | 100 | 30 | 0.5 |
+| Acechador | 3 | 80 | 20 | 1.5 |
+| SombraSuprema | 4 | 250 | 50 | 1.0 |
+
+### Métodos gráficos
+
+#### cargarImagen(string ruta)
+
+Carga la textura correspondiente al enemigo mediante SFML, asignándola a su sprite y ajustando su tamaño a 100 píxeles de ancho, conservando sus proporciones originales.
+
+#### dibujar(sf::RenderWindow &ventana)
+
+Se encarga de representar gráficamente al enemigo dentro de la ventana del videojuego, siempre que este permanezca con vida.
+
+También dibuja una barra de vida compuesta por dos rectángulos:
+
+- Un rectángulo rojo que representa la vida máxima.
+- Un rectángulo verde que representa la proporción de vida restante.
+
+### Polimorfismo
+
+La clase Enemigos cuenta con un destructor virtual y los métodos virtuales `recibirDanio()` y `atacarE()`, permitiendo que las clases derivadas puedan implementar comportamientos especializados.
+
+### Administración de memoria
+
+Se deshabilitaron el constructor de copia y el operador de asignación por copia, con la finalidad de evitar problemas relacionados con las referencias entre los sprites y las texturas de SFML.
+
 ### *grafos.h*
 
 ### *mapa.h*
